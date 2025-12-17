@@ -1,0 +1,1021 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Pengguna - Admin BMKG</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+     * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #1A1A2E;
+      min-height: 100vh;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .dashboard-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+
+    
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #16213E 0%, #0F1419 100%);
+      padding: 2rem 0;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 1000;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 2rem 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .sidebar-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .sidebar-menu {
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      margin: 0.25rem 0;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transform: translateX(5px);
+    }
+
+    .menu-item.active {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .menu-item i {
+      width: 20px;
+      margin-right: 12px;
+      font-size: 1.1rem;
+    }
+
+    .menu-section {
+      margin: 2rem 0 1rem;
+      padding: 0 1.5rem;
+    }
+
+    .menu-section-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    .submenu {
+      margin-left: 2rem;
+      padding-left: 1rem;
+      border-left: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .submenu .menu-item {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .download-section {
+      margin-top: 2rem;
+      padding: 0 1rem;
+    }
+
+    .download-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+    }
+
+    .logout-section {
+      margin-top: auto;
+      padding: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+      color: white;
+    }
+
+    .logout-btn i {
+      font-size: 1rem;
+    }
+
+    
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 2rem;
+      background: #1A1A2E;
+      width: calc(100% - 280px);
+      max-width: 100%;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+
+    .content-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 1rem;
+    }
+
+    
+    .table-container {
+      background: linear-gradient(135deg, #16213E 0%, #0F1419 100%);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .table-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .table {
+      color: #ffffff;
+      margin-bottom: 0;
+    }
+
+    .table thead th {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 1rem 0.75rem;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .table tbody td {
+      border: none;
+      padding: 1rem 0.75rem;
+      vertical-align: middle;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+    }
+
+    .card-header {
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 1.5rem;
+    }
+
+    .card-header h5 {
+      color: #ffffff;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    .form-label {
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: #ffffff;
+      padding: 0.75rem 1rem;
+    }
+
+    .form-control:focus {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: #8B5CF6;
+      box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.25);
+      color: #ffffff;
+    }
+
+    .form-control::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+    }
+
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      margin-right: 1rem;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 0.25rem;
+    }
+
+    .user-username {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.6);
+      font-family: 'Courier New', monospace;
+    }
+
+    
+    .role-badge {
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .role-admin {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      color: white;
+    }
+
+    .role-petugas {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: white;
+    }
+
+    .role-masyarakat {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: white;
+    }
+
+    
+    .form-select {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: #ffffff;
+      padding: 0.5rem 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-select:focus {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: #8B5CF6;
+      box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.25);
+      color: #ffffff;
+    }
+
+    .form-select option {
+      background: #16213E;
+      color: #ffffff;
+    }
+
+    
+    .btn-save {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      color: white;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-save:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+      background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+      color: white;
+    }
+
+    .btn-edit {
+      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      color: white;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+      cursor: pointer;
+    }
+
+    .btn-edit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: white;
+    }
+
+    .btn-delete {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      color: white;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.3);
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+      background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+      color: white;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem 2rem;
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+      color: white;
+    }
+
+    .action-btn i {
+      margin-right: 0.5rem;
+    }
+
+    .action-btn.danger {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .action-btn.danger:hover {
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+    }
+
+    
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .empty-state h4 {
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 0.5rem;
+    }
+
+    
+    .modal-content {
+      background: linear-gradient(135deg, #16213E 0%, #0F1419 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+    }
+
+    .modal-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.5rem;
+    }
+
+    .modal-title {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .modal-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.5rem;
+    }
+
+    .btn-close {
+      filter: invert(1);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: white;
+    }
+
+    
+    .alert {
+      border-radius: 12px;
+      border: none;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: white;
+    }
+
+    .alert-danger {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    }
+
+    .alert i {
+      margin-right: 0.5rem;
+    }
+
+    
+    .mobile-menu-toggle {
+      display: none;
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1001;
+      background: #8B5CF6;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .mobile-menu-toggle:hover {
+      background: #A855F7;
+    }
+
+    
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 250px;
+      }
+
+      .main-content {
+        margin-left: 250px;
+        padding: 1.5rem;
+        width: calc(100% - 250px);
+        max-width: 100%;
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+    }
+
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 280px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+        padding-top: 4rem;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+
+      .page-title {
+        font-size: 1.5rem;
+      }
+
+      .page-subtitle {
+        font-size: 0.9rem;
+      }
+
+      .content-header {
+        margin-bottom: 1.5rem;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .action-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .sidebar-title {
+        font-size: 1.25rem;
+      }
+
+      .card {
+        padding: 1.25rem;
+      }
+
+      .card-body {
+        padding: 1.25rem;
+      }
+
+      .form-control {
+        font-size: 0.9rem;
+      }
+
+      .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        font-size: 0.9rem;
+      }
+
+      .user-info {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .user-avatar {
+        margin-bottom: 0.5rem;
+      }
+
+      .mobile-menu-toggle {
+        display: block;
+      }
+    }
+
+    
+    @media (max-width: 480px) {
+      .main-content {
+        padding: 0.75rem;
+        padding-top: 4rem;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+
+      .page-title {
+        font-size: 1.25rem;
+      }
+
+      .card {
+        padding: 1rem;
+      }
+
+      .card-body {
+        padding: 1rem;
+      }
+
+      .table-responsive {
+        font-size: 0.85rem;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+    }
+
+    /* Filter Card Styles */
+    .filter-card {
+      background: linear-gradient(135deg, #16213E 0%, #0F1419 100%);
+      border-radius: 20px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+    }
+
+    .filter-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .filter-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">BMKG Dashboard</div>
+        <div class="sidebar-subtitle">Admin Panel</div>
+      </div>
+
+      <div class="sidebar-menu">
+        <div class="menu-section">
+          <div class="menu-section-title">Main Menu</div>
+          <a href="{{ url_for('admin.dashboard') }}" class="menu-item">
+            <i class="fas fa-chart-line"></i>
+            Dashboard
+          </a>
+          <a href="{{ url_for('admin.users') }}" class="menu-item active">
+            <i class="fas fa-users"></i>
+            Kelola Pengguna
+          </a>
+          <a href="{{ url_for('admin.earthquake_stats') }}" class="menu-item">
+            <i class="fas fa-mountain"></i>
+            Statistik Gempa
+          </a>
+          <a href="{{ url_for('admin.report') }}" class="menu-item">
+            <i class="fas fa-file-alt"></i>
+            Laporan Gempa
+          </a>
+        </div>
+      </div>
+
+      <div class="logout-section">
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+          <i class="fas fa-sign-out-alt"></i>
+          Keluar
+        </a>
+      </div>
+    </div>
+
+    
+    <div class="main-content">
+      
+      <div class="content-header">
+        <h1 class="page-title">Kelola Pengguna</h1>
+    </div>
+
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+              <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }}"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+      
+      <div class="filter-card position-relative" style="margin-bottom: 2rem;">
+        <div class="filter-title">
+          <i class="fas fa-user-plus me-2"></i>Tambah Petugas Baru
+        </div>
+        <form method="post" action="{{ url_for('admin.create_user') }}" id="addUserForm" autocomplete="off">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Username <span class="text-danger">*</span></label>
+              <input type="text" name="username" class="form-control" placeholder="username" required autocomplete="off">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+              <input type="text" name="full_name" class="form-control" placeholder="Nama Lengkap" required autocomplete="off">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Password <span class="text-danger">*</span></label>
+              <input type="password" name="password" class="form-control" placeholder="Password" required autocomplete="new-password">
+            </div>
+            <div class="col-md-12">
+              <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%); border: none; border-radius: 10px; padding: 0.75rem 2rem; font-weight: 600;">
+                <i class="fas fa-plus me-2"></i>Tambah Petugas
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      
+      <div class="table-container">
+        {% if users %}
+      <div class="table-responsive">
+            <table class="table">
+          <thead>
+            <tr>
+                  <th><i class="fas fa-user me-1"></i>Pengguna</th>
+              <th><i class="fas fa-shield-alt me-1"></i>Role</th>
+              <th><i class="fas fa-calendar me-1"></i>Dibuat</th>
+              <th><i class="fas fa-cogs me-1"></i>Aksi</th>
+            </tr>
+          </thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+                <td>
+                      <div class="user-info">
+                        <div class="user-avatar">
+                          {{ u.full_name[0].upper() if u.full_name else 'U' }}
+                    </div>
+                    <div>
+                          <div class="user-name">{{ u.full_name }}</div>
+                          <div class="user-username">@{{ u.username }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  {% if u.role %}
+                    {% if u.role.name == 'admin' %}
+                      <span class="role-badge role-admin">
+                            <i class="fas fa-crown"></i>
+                            Admin
+                      </span>
+                    {% elif u.role.name == 'petugas' %}
+                      <span class="role-badge role-petugas">
+                            <i class="fas fa-user-tie"></i>
+                            Petugas
+                      </span>
+                    {% else %}
+                      <span class="role-badge role-masyarakat">
+                            <i class="fas fa-user"></i>
+                            Masyarakat
+                      </span>
+                    {% endif %}
+                  {% else %}
+                        <span class="role-badge role-masyarakat">
+                          <i class="fas fa-user"></i>
+                          Masyarakat
+                        </span>
+                  {% endif %}
+                </td>
+                <td>
+                  <small class="text-muted">{{ u.created_at.strftime('%d/%m/%Y') }}</small>
+                </td>
+      <td>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <button class="btn-edit" type="button" data-bs-toggle="modal" data-bs-target="#editModal{{ u.id }}">
+            <i class="fas fa-edit"></i>
+            Edit
+          </button>
+          <form method="post" action="{{ url_for('admin.set_user_role', user_id=u.id) }}" class="d-flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <select name="role" class="form-select form-select-sm" style="width:auto">
+              <option value="petugas" {% if u.role and u.role.name == 'petugas' %}selected{% endif %}>Petugas</option>
+              <option value="admin" {% if u.role and u.role.name == 'admin' %}selected{% endif %}>Admin</option>
+            </select>
+            <button class="btn-save" type="submit">
+              <i class="fas fa-save"></i>
+              Simpan
+            </button>
+          </form>
+          <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna {{ u.full_name }}? Tindakan ini tidak dapat dibatalkan.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <button class="btn-delete" type="submit">
+              <i class="fas fa-trash"></i>
+              Hapus
+            </button>
+          </form>
+        </div>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+      </div>
+
+      
+      {% for u in users %}
+      <div class="modal fade" id="editModal{{ u.id }}" tabindex="-1" aria-labelledby="editModalLabel{{ u.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="editModalLabel{{ u.id }}">
+                <i class="fas fa-edit me-2"></i>Edit Pengguna
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{{ url_for('admin.update_user', user_id=u.id) }}" autocomplete="off">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label class="form-label">Username <span class="text-danger">*</span></label>
+                  <input type="text" name="username" class="form-control" value="{{ u.username }}" required autocomplete="off">
+                  <small class="text-muted">Username akan diubah menjadi huruf kecil</small>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                  <input type="text" name="full_name" class="form-control" value="{{ u.full_name }}" required autocomplete="off">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Password Baru</label>
+                  <input type="password" name="password" class="form-control" placeholder="Kosongkan jika tidak ingin mengubah password" autocomplete="new-password">
+                  <small class="text-muted">Kosongkan jika tidak ingin mengubah password</small>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  <i class="fas fa-times"></i> Batal
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save"></i> Simpan Perubahan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+        {% else %}
+          <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <h4>Belum ada pengguna</h4>
+            <p>Pengguna akan muncul di sini setelah mendaftar</p>
+        </div>
+      {% endif %}
+      </div>
+    </div>
+  </div>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('open');
+    }
+
+    document.addEventListener('click', function(event) {
+      const sidebar = document.getElementById('sidebar');
+      const toggle = document.querySelector('.mobile-menu-toggle');
+      
+      if (window.innerWidth <= 768 && 
+          !sidebar.contains(event.target) && 
+          !toggle.contains(event.target)) {
+        sidebar.classList.remove('open');
+      }
+    });
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      const addUserForm = document.getElementById('addUserForm');
+      if (addUserForm) {
+        addUserForm.reset();
+        
+        const inputs = addUserForm.querySelectorAll('input[type="text"], input[type="password"]');
+        inputs.forEach(input => {
+          input.value = '';
+        });
+      }
+    });
+  </script>
+</body>
+</html>

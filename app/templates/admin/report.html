@@ -1,0 +1,873 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Gempa Bumi - Admin BMKG</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #1A1A2E;
+      min-height: 100vh;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .dashboard-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+
+    
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #16213E 0%, #0F1419 100%);
+      padding: 2rem 0;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 1000;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 2rem 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .sidebar-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .sidebar-menu {
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      margin: 0.25rem 0;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transform: translateX(5px);
+    }
+
+    .menu-item.active {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .menu-item i {
+      width: 20px;
+      margin-right: 12px;
+      font-size: 1.1rem;
+    }
+
+    .menu-section {
+      margin: 2rem 0 1rem;
+      padding: 0 1.5rem;
+    }
+
+    .menu-section-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    .download-section {
+      margin-top: 2rem;
+      padding: 0 1rem;
+    }
+
+    .download-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+    }
+
+    
+    .mobile-menu-toggle {
+      display: none;
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1001;
+      background: #8B5CF6;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .mobile-menu-toggle:hover {
+      background: #A855F7;
+    }
+
+    .logout-section {
+      margin-top: auto;
+      padding: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+      color: white;
+    }
+
+    .logout-btn i {
+      font-size: 1rem;
+    }
+
+    
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 2rem;
+      background: #1A1A2E;
+      width: calc(100% - 280px);
+      max-width: 100%;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+
+    .content-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .page-subtitle {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 1rem;
+    }
+
+    
+    .filter-card {
+      background: linear-gradient(135deg, #16213E 0%, #0F1419 100%);
+      border-radius: 20px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .filter-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .filter-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #8B5CF6;
+      color: #ffffff;
+      box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.25);
+    }
+
+    .form-control::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    
+    .form-select option {
+      background: #ffffff;
+      color: #000000;
+      padding: 0.5rem;
+    }
+
+    .form-select option:hover,
+    .form-select option:focus,
+    .form-select option:checked {
+      background: #e3f2fd;
+      color: #000000;
+    }
+
+    
+    .form-select option:not(:checked) {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .btn-filter {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 2rem;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-filter:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 0.75rem 2rem;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #16213E 0%, #0F1419 100%);
+      border-radius: 20px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    .stat-card.total .stat-icon {
+      background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+      color: white;
+    }
+
+    .stat-card.major .stat-icon {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      color: white;
+    }
+
+    .stat-card.felt .stat-icon {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: white;
+    }
+
+    .stat-label {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    
+    .report-card {
+      background: linear-gradient(135deg, #16213E 0%, #0F1419 100%);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .report-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .btn i {
+      font-size: 1rem;
+    }
+
+    .report-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #ffffff;
+    }
+
+    thead {
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      border-bottom: 2px solid rgba(139, 92, 246, 0.3);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.9rem;
+    }
+
+    tbody tr {
+      transition: all 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(139, 92, 246, 0.05);
+    }
+
+    .magnitude-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .magnitude-badge.minor {
+      background: rgba(34, 197, 94, 0.2);
+      color: #22C55E;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .magnitude-badge.moderate {
+      background: rgba(251, 191, 36, 0.2);
+      color: #FBBF24;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .magnitude-badge.strong {
+      background: rgba(249, 115, 22, 0.2);
+      color: #F97316;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .magnitude-badge.major {
+      background: rgba(239, 68, 68, 0.2);
+      color: #EF4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .felt-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .felt-badge.yes {
+      background: rgba(249, 115, 22, 0.2);
+      color: #F97316;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .felt-badge.no {
+      background: rgba(107, 114, 128, 0.2);
+      color: #9CA3AF;
+      border: 1px solid rgba(107, 114, 128, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 250px;
+      }
+
+      .main-content {
+        margin-left: 250px;
+        padding: 1.5rem;
+        width: calc(100% - 250px);
+        max-width: 100%;
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+    }
+
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 280px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+        padding-top: 4rem;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .table-container {
+        overflow-x: scroll;
+      }
+
+      .mobile-menu-toggle {
+        display: block;
+      }
+    }
+
+    
+    @media (max-width: 480px) {
+      .main-content {
+        padding: 0.75rem;
+        padding-top: 4rem;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">BMKG Dashboard</div>
+        <div class="sidebar-subtitle">Admin Panel</div>
+      </div>
+
+      <div class="sidebar-menu">
+        <div class="menu-section">
+          <div class="menu-section-title">Main Menu</div>
+          <a href="{{ url_for('admin.dashboard') }}" class="menu-item">
+            <i class="fas fa-chart-line"></i>
+            Dashboard
+          </a>
+          <a href="{{ url_for('admin.users') }}" class="menu-item">
+            <i class="fas fa-users"></i>
+            Kelola Pengguna
+          </a>
+          <a href="{{ url_for('admin.earthquake_stats') }}" class="menu-item">
+            <i class="fas fa-mountain"></i>
+            Statistik Gempa
+          </a>
+          <a href="{{ url_for('admin.report') }}" class="menu-item active">
+            <i class="fas fa-file-alt"></i>
+            Laporan Gempa
+          </a>
+        </div>
+      </div>
+
+      <div class="logout-section">
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+          <i class="fas fa-sign-out-alt"></i>
+          Keluar
+        </a>
+      </div>
+    </div>
+
+    
+    <div class="main-content">
+      <div class="content-header">
+        <h1 class="page-title">
+          Laporan Gempa Bumi
+        </h1>
+      </div>
+
+      
+      <div class="filter-card position-relative">
+        <div class="filter-title">
+          <i class="fas fa-filter"></i>
+          Filter Laporan
+        </div>
+        <form method="GET" action="{{ url_for('admin.report') }}" class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Tanggal Mulai</label>
+            <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Tanggal Akhir</label>
+            <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Range Magnitudo</label>
+            <select name="magnitude" class="form-select">
+              <option value="">Semua Magnitudo</option>
+              <option value="1-1.9" {% if magnitude_filter == '1-1.9' %}selected{% endif %}>1.0 - 1.9</option>
+              <option value="2-2.9" {% if magnitude_filter == '2-2.9' %}selected{% endif %}>2.0 - 2.9</option>
+              <option value="3-3.9" {% if magnitude_filter == '3-3.9' %}selected{% endif %}>3.0 - 3.9</option>
+              <option value="4-4.9" {% if magnitude_filter == '4-4.9' %}selected{% endif %}>4.0 - 4.9</option>
+              <option value="5-5.9" {% if magnitude_filter == '5-5.9' %}selected{% endif %}>5.0 - 5.9</option>
+              <option value="6-6.9" {% if magnitude_filter == '6-6.9' %}selected{% endif %}>6.0 - 6.9</option>
+              <option value="7+" {% if magnitude_filter == '7+' %}selected{% endif %}>7.0+</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-filter me-2">
+              <i class="fas fa-search me-2"></i>Filter
+            </button>
+            <a href="{{ url_for('admin.report') }}" class="btn btn-reset">
+              <i class="fas fa-redo me-2"></i>Reset
+            </a>
+          </div>
+        </form>
+      </div>
+
+      
+      <div class="stats-grid">
+        <div class="stat-card total">
+          <div class="stat-icon">
+            <i class="fas fa-list"></i>
+          </div>
+          <div class="stat-label">Total Gempa</div>
+          <div class="stat-value">{{ total_count }}</div>
+        </div>
+        <div class="stat-card major">
+          <div class="stat-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <div class="stat-label">Gempa Besar (5.0+)</div>
+          <div class="stat-value">{{ major_count }}</div>
+        </div>
+      </div>
+
+      
+      <div class="report-card">
+        <div class="report-header">
+          <h2 class="report-title">
+            <i class="fas fa-table"></i>
+            Data Laporan Gempa Bumi
+          </h2>
+          <div>
+            <a href="{{ url_for('admin.report_pdf', start_date=start_date, end_date=end_date, magnitude=magnitude_filter) }}" 
+               class="btn btn-filter" 
+               id="exportPdfBtn"
+               style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: #ffffff;">
+              <i class="fas fa-file-pdf me-2"></i>Export PDF
+            </a>
+          </div>
+        </div>
+        
+        {% if earthquakes %}
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tanggal & Jam</th>
+                <th>Magnitudo</th>
+                <th>Wilayah</th>
+                <th>Kedalaman</th>
+                <th>Koordinat</th>
+                <th>Dirasakan</th>
+                <th>Potensi</th>
+                <th>Tanggal Disetujui</th>
+                <th>Disetujui Oleh</th>
+                <th>Petugas Input</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for eq in earthquakes %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                  <div style="font-weight: 600;">{{ eq.tanggal }}</div>
+                  <div style="font-size: 0.85rem; color: rgba(255,255,255,0.6);">{{ eq.jam }}</div>
+                </td>
+                <td>
+                  {% set mag = eq.magnitude_float | default(0) %}
+                  {% if mag >= 7.0 %}
+                    <span class="magnitude-badge major">{{ eq.magnitude }} SR</span>
+                  {% elif mag >= 5.0 %}
+                    <span class="magnitude-badge strong">{{ eq.magnitude }} SR</span>
+                  {% elif mag >= 4.0 %}
+                    <span class="magnitude-badge moderate">{{ eq.magnitude }} SR</span>
+                  {% else %}
+                    <span class="magnitude-badge minor">{{ eq.magnitude }} SR</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div style="font-weight: 500;">{{ eq.wilayah }}</div>
+                </td>
+                <td>{{ eq.kedalaman }}</td>
+                <td>
+                  <div style="font-size: 0.85rem;">
+                    <div>Lintang: {{ eq.lintang }}</div>
+                    <div>Bujur: {{ eq.bujur }}</div>
+                  </div>
+                </td>
+                <td>
+                  {% if eq.dirasakan and eq.dirasakan != 'N/A' and eq.dirasakan != 'Tidak dilaporkan' %}
+                    <span class="felt-badge yes">
+                      <i class="fas fa-check-circle me-1"></i>{{ eq.dirasakan }}
+                    </span>
+                  {% else %}
+                    <span class="felt-badge no">
+                      <i class="fas fa-times-circle me-1"></i>Tidak dilaporkan
+                    </span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if eq.potensi and eq.potensi != 'N/A' %}
+                    <span style="color: #F59E0B; font-weight: 600;">{{ eq.potensi }}</span>
+                  {% else %}
+                    <span style="color: rgba(255,255,255,0.5);">-</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div style="font-size: 0.85rem;">
+                    <div>{{ eq.approved_at }}</div>
+                  </div>
+                </td>
+                <td>
+                  <div style="font-size: 0.85rem;">
+                    <div>{{ eq.approved_by }}</div>
+                  </div>
+                </td>
+                <td>
+                  <div style="font-size: 0.85rem;">
+                    <div>{{ eq.created_by }}</div>
+                    <div style="color: rgba(255,255,255,0.5);">Input: {{ eq.fetched_at }}</div>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <h3>Tidak ada data gempa</h3>
+          <p>Tidak ada data gempa yang ditemukan sesuai filter yang dipilih.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('open');
+    }
+
+    document.addEventListener('click', function(event) {
+      const sidebar = document.getElementById('sidebar');
+      const toggle = document.querySelector('.mobile-menu-toggle');
+      
+      if (window.innerWidth <= 768 && 
+          !sidebar.contains(event.target) && 
+          !toggle.contains(event.target)) {
+        sidebar.classList.remove('open');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const exportPdfBtn = document.getElementById('exportPdfBtn');
+      if (exportPdfBtn) {
+        exportPdfBtn.addEventListener('click', function(e) {
+          const originalText = this.innerHTML;
+          this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Mengunduh PDF...';
+          this.style.pointerEvents = 'none';
+          
+          setTimeout(() => {
+            this.innerHTML = originalText;
+            this.style.pointerEvents = 'auto';
+          }, 3000);
+        });
+      }
+
+    });
+  </script>
+</body>
+</html>
+

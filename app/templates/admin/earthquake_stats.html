@@ -1,0 +1,970 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistik Gempa - Admin BMKG</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #1A1A2E;
+      min-height: 100vh;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .dashboard-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+
+    
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #16213E 0%, #0F1419 100%);
+      padding: 2rem 0;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 1000;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 2rem 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .sidebar-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .sidebar-menu {
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      margin: 0.25rem 0;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transform: translateX(5px);
+    }
+
+    .menu-item.active {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .menu-item i {
+      width: 20px;
+      margin-right: 12px;
+      font-size: 1.1rem;
+    }
+
+    .menu-section {
+      margin: 2rem 0 1rem;
+      padding: 0 1.5rem;
+    }
+
+    .menu-section-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    .submenu {
+      margin-left: 2rem;
+      padding-left: 1rem;
+      border-left: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .submenu .menu-item {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .download-section {
+      margin-top: 2rem;
+      padding: 0 1rem;
+    }
+
+    .download-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+    }
+
+    .logout-section {
+      margin-top: auto;
+      padding: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem;
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+      color: white;
+    }
+
+    .logout-btn i {
+      font-size: 1rem;
+    }
+
+    
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 2rem;
+      background: #1A1A2E;
+      width: calc(100% - 280px);
+      max-width: 100%;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+
+    .content-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 1rem;
+    }
+
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: linear-gradient(135deg, #16213E 0%, #0F1419 100%);
+      border-radius: 20px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+      line-height: 1;
+    }
+
+    .metric-label {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .metric-change {
+      display: flex;
+      align-items: center;
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .metric-change.positive {
+      color: #10B981;
+    }
+
+    .metric-change.negative {
+      color: #EF4444;
+    }
+
+    .metric-change i {
+      margin-right: 0.5rem;
+    }
+
+    
+    .metric-card.yellow-gradient {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    }
+
+    .metric-card.orange-gradient {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    }
+
+    
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-card {
+      background: linear-gradient(135deg, #16213E 0%, #0F1419 100%);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .chart-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+    }
+
+    
+    .data-container {
+      background: linear-gradient(135deg, #16213E 0%, #0F1419 100%);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .data-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .data-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 1.5rem;
+    }
+
+    .table {
+      color: #ffffff;
+      margin-bottom: 0;
+    }
+
+    .table thead th {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 1rem 0.75rem;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .table tbody td {
+      border: none;
+      padding: 1rem 0.75rem;
+      vertical-align: middle;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    
+    .magnitude-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .magnitude-low {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: white;
+    }
+
+    .magnitude-medium {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: white;
+    }
+
+    .magnitude-high {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      color: white;
+    }
+
+    .magnitude-very-high {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      color: white;
+    }
+
+    
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem 2rem;
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+      display: flex;
+      align-items: center;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+      color: white;
+    }
+
+    .action-btn i {
+      margin-right: 0.5rem;
+    }
+
+    .action-btn.danger {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .action-btn.danger:hover {
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+    }
+
+    
+    .alert {
+      border-radius: 12px;
+      border: none;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: white;
+    }
+
+    .alert-danger {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    }
+
+    .alert i {
+      margin-right: 0.5rem;
+    }
+
+    
+    .mobile-menu-toggle {
+      display: none;
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1001;
+      background: #8B5CF6;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .mobile-menu-toggle:hover {
+      background: #A855F7;
+    }
+
+    
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 250px;
+      }
+
+      .main-content {
+        margin-left: 250px;
+        padding: 1.5rem;
+        width: calc(100% - 250px);
+        max-width: 100%;
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 280px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+        padding-top: 4rem;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .data-container {
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 1.5rem;
+      }
+
+      .page-title {
+        font-size: 1.5rem;
+      }
+
+      .page-subtitle {
+        font-size: 0.9rem;
+      }
+
+      .content-header {
+        margin-bottom: 1.5rem;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .action-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .sidebar-title {
+        font-size: 1.25rem;
+      }
+
+      .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .mobile-menu-toggle {
+        display: block;
+      }
+    }
+
+    
+    @media (max-width: 480px) {
+      .main-content {
+        padding: 0.75rem;
+        padding-top: 4rem;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+
+      .page-title {
+        font-size: 1.25rem;
+      }
+
+      .data-container {
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+    }
+
+    
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .empty-state h4 {
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">BMKG Dashboard</div>
+        <div class="sidebar-subtitle">Admin Panel</div>
+      </div>
+
+      <div class="sidebar-menu">
+        <div class="menu-section">
+          <div class="menu-section-title">Main Menu</div>
+          <a href="{{ url_for('admin.dashboard') }}" class="menu-item">
+            <i class="fas fa-chart-line"></i>
+            Dashboard
+          </a>
+          <a href="{{ url_for('admin.users') }}" class="menu-item">
+            <i class="fas fa-users"></i>
+            Kelola Pengguna
+          </a>
+          <a href="{{ url_for('admin.earthquake_stats') }}" class="menu-item active">
+            <i class="fas fa-mountain"></i>
+            Statistik Gempa
+          </a>
+          <a href="{{ url_for('admin.report') }}" class="menu-item">
+            <i class="fas fa-file-alt"></i>
+            Laporan Gempa
+          </a>
+        </div>
+      </div>
+
+      <div class="logout-section">
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+          <i class="fas fa-sign-out-alt"></i>
+          Keluar
+        </a>
+      </div>
+    </div>
+
+    
+    <div class="main-content">
+      
+      <div class="content-header">
+        <h1 class="page-title">Statistik Gempa</h1>
+      </div>
+
+      
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+              <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }}"></i>
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% if stats.get('error') %}
+        <div class="alert alert-danger">
+          <i class="fas fa-exclamation-triangle"></i>
+          <strong>Error:</strong> {{ stats.error }}
+        </div>
+      {% endif %}
+
+      
+      <div class="metrics-grid">
+        <div class="metric-card orange-gradient">
+          <div class="metric-value">{{ stats.total_felt }}</div>
+          <div class="metric-label">Gempa Dirasakan</div>
+        </div>
+
+        <div class="metric-card yellow-gradient">
+          <div class="metric-value">{{ stats.total_major }}</div>
+          <div class="metric-label">Gempa Besar (5.0+)</div>
+        </div>
+      </div>
+
+      
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Distribusi Magnitudo</div>
+          <div class="chart-container">
+            <canvas id="magnitudeChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Distribusi Kedalaman</div>
+          <div class="chart-container">
+            <canvas id="depthChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+       
+       <div class="data-container">
+         <div class="data-title">
+           <i class="fas fa-hand-paper me-2"></i>Gempa Terbaru (10 Terakhir)
+         </div>
+        {% if stats.felt_earthquakes %}
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 60px;"><i class=""></i>No</th>
+                  <th><i class=""></i>Tanggal & Waktu</th>
+                  <th><i class=""></i>Magnitudo</th>
+                  <th><i class=""></i>Wilayah</th>
+                  <th><i class=""></i></th>
+                  <th><i class=""></i>Kedalaman</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for eq in stats.felt_earthquakes %}
+                  <tr>
+                    <td class="text-center fw-bold">{{ loop.index }}</td>
+                    <td>
+                      <div>
+                        <div class="fw-bold">{{ eq.tanggal }}</div>
+                        <small class="text-muted">{{ eq.jam }}</small>
+                      </div>
+                    </td>
+                    <td>
+                      {% set magnitude = eq.magnitude|float %}
+                      {% if magnitude < 4.0 %}
+                        <span class="magnitude-badge magnitude-low">{{ eq.magnitude }}</span>
+                      {% elif magnitude < 5.0 %}
+                        <span class="magnitude-badge magnitude-medium">{{ eq.magnitude }}</span>
+                      {% elif magnitude < 6.0 %}
+                        <span class="magnitude-badge magnitude-high">{{ eq.magnitude }}</span>
+                      {% else %}
+                        <span class="magnitude-badge magnitude-very-high">{{ eq.magnitude }}</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ eq.wilayah }}</td>
+                    <td>
+                      {% if eq.mmi_scale and eq.mmi_scale.scale != "N/A" %}
+                        <span class="badge bg-info">{{ eq.mmi_scale.scale }}</span>
+                        <small class="d-block text-muted">{{ eq.mmi_scale.description }}</small>
+                      {% else %}
+                        <span class="text-muted">-</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ eq.kedalaman }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="fas fa-hand-paper"></i>
+            <h4>Tidak ada data gempa dirasakan</h4>
+            <p>Data akan muncul setelah BMKG mengupdate informasi terbaru</p>
+          </div>
+        {% endif %}
+      </div>
+
+       
+       <div class="data-container">
+         <div class="data-title">
+           <i class="fas fa-exclamation-triangle me-2"></i>Gempa Besar Magnitudo 5.0+ (10 Terakhir)
+         </div>
+        {% if stats.major_earthquakes %}
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 60px;"><i class=""></i>No</th>
+                  <th><i class=""></i>Tanggal & Waktu</th>
+                  <th><i class=""></i>Magnitudo</th>
+                  <th><i class=""></i>Wilayah</th>
+                  <th><i class=""></i>Kedalaman</th>
+                  <th><i class=""></i>Potensi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for eq in stats.major_earthquakes %}
+                  <tr>
+                    <td class="text-center fw-bold">{{ loop.index }}</td>
+                    <td>
+                      <div>
+                        <div class="fw-bold">{{ eq.tanggal }}</div>
+                        <small class="text-muted">{{ eq.jam }}</small>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="magnitude-badge magnitude-very-high">{{ eq.magnitude }}</span>
+                    </td>
+                    <td>{{ eq.wilayah }}</td>
+                    <td>{{ eq.kedalaman }}</td>
+                    <td>
+                      {% if eq.potensi and eq.potensi != "N/A" %}
+                        <span class="badge bg-danger">{{ eq.potensi }}</span>
+                      {% else %}
+                        <span class="text-muted">-</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h4>Tidak ada gempa besar (5.0+)</h4>
+            <p>Belum ada gempa dengan magnitudo 5.0 atau lebih dalam data terbaru</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('open');
+    }
+
+    document.addEventListener('click', function(event) {
+      const sidebar = document.getElementById('sidebar');
+      const toggle = document.querySelector('.mobile-menu-toggle');
+      
+      if (window.innerWidth <= 768 && 
+          !sidebar.contains(event.target) && 
+          !toggle.contains(event.target)) {
+        sidebar.classList.remove('open');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const magnitudeCtx = document.getElementById('magnitudeChart').getContext('2d');
+      new Chart(magnitudeCtx, {
+        type: 'bar',
+        data: {
+          labels: ['1-1.9', '2-2.9', '3-3.9', '4-4.9', '5-5.9', '6-6.9', '7+'],
+          datasets: [{
+            label: 'Jumlah Gempa',
+            data: [
+              {{ stats.magnitude_distribution.get('1-1.9', 0) }},
+              {{ stats.magnitude_distribution.get('2-2.9', 0) }},
+              {{ stats.magnitude_distribution.get('3-3.9', 0) }},
+              {{ stats.magnitude_distribution.get('4-4.9', 0) }},
+              {{ stats.magnitude_distribution.get('5-5.9', 0) }},
+              {{ stats.magnitude_distribution.get('6-6.9', 0) }},
+              {{ stats.magnitude_distribution.get('7+', 0) }}
+            ],
+            backgroundColor: [
+              'rgba(16, 185, 129, 0.8)',
+              'rgba(34, 197, 94, 0.8)',
+              'rgba(245, 158, 11, 0.8)',
+              'rgba(251, 146, 60, 0.8)',
+              'rgba(239, 68, 68, 0.8)',
+              'rgba(220, 38, 38, 0.8)',
+              'rgba(139, 92, 246, 0.8)'
+            ],
+            borderColor: [
+              'rgba(16, 185, 129, 1)',
+              'rgba(34, 197, 94, 1)',
+              'rgba(245, 158, 11, 1)',
+              'rgba(251, 146, 60, 1)',
+              'rgba(239, 68, 68, 1)',
+              'rgba(220, 38, 38, 1)',
+              'rgba(139, 92, 246, 1)'
+            ],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: '#ffffff',
+                font: {
+                  size: 12
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: '#ffffff'
+              },
+              grid: {
+                color: 'rgba(255, 255, 255, 0.1)'
+              }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: '#ffffff',
+                stepSize: 1,
+                precision: 0
+              },
+              grid: {
+                color: 'rgba(255, 255, 255, 0.1)'
+              }
+            }
+          }
+        }
+      });
+
+      const depthCtx = document.getElementById('depthChart').getContext('2d');
+      new Chart(depthCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['0-10 km', '10-30 km', '30-70 km', '70-300 km', '300+ km'],
+          datasets: [{
+            data: [
+              {{ stats.depth_distribution.get('0-10', 0) }},
+              {{ stats.depth_distribution.get('10-30', 0) }},
+              {{ stats.depth_distribution.get('30-70', 0) }},
+              {{ stats.depth_distribution.get('70-300', 0) }},
+              {{ stats.depth_distribution.get('300+', 0) }}
+            ],
+            backgroundColor: [
+              '#10B981',
+              '#34D399',
+              '#F59E0B',
+              '#FB923C',
+              '#EF4444'
+            ],
+            borderColor: '#1A1A2E',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#ffffff',
+                font: {
+                  size: 12
+                },
+                padding: 20
+              }
+            }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

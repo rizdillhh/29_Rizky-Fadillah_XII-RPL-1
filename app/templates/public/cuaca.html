@@ -1,0 +1,1955 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prakiraan Cuaca - BMKG</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+      min-height: 100vh;
+    }
+    
+    .bmkg-header {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 1rem 0;
+    }
+    
+    .bmkg-logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .bmkg-logo:hover {
+      transform: translateY(-2px);
+    }
+    
+    .bmkg-logo i {
+      font-size: 2.5rem;
+      color: #ffd700;
+      transition: all 0.3s ease;
+    }
+    
+    .bmkg-logo:hover i {
+      transform: scale(1.1);
+      color: #ffed4e;
+    }
+    
+    .bmkg-text h4 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.2;
+    }
+    
+    .bmkg-text h5 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 2px;
+    }
+    
+    .current-time {
+      text-align: right;
+      font-size: 0.9rem;
+    }
+    
+    .navbar-custom {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    .navbar-custom .nav-link {
+      color: #1976d2;
+      font-weight: 500;
+      padding: 0.75rem 1rem;
+      transition: all 0.3s ease;
+      position: relative;
+      text-align: center;
+      min-width: 120px;
+    }
+    
+    .navbar-custom .nav-link:hover {
+      color: #1565c0;
+      background: rgba(25,118,210,0.1);
+      border-radius: 6px;
+    }
+    
+    .navbar-custom .nav-link.active {
+      color: #1565c0;
+      background: rgba(25,118,210,0.15);
+      border-radius: 6px;
+    }
+    
+    .navbar-brand {
+      color: #1976d2 !important;
+      font-weight: 600;
+      font-size: 1.25rem;
+    }
+    
+    .navbar-brand:hover {
+      color: #1565c0 !important;
+    }
+    
+    .navbar-toggler {
+      border: 1px solid #1976d2;
+      padding: 0.25rem 0.5rem;
+    }
+    
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.2rem rgba(25,118,210,0.25);
+    }
+    
+    .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2825, 118, 210, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+    
+    @media (max-width: 991.98px) {
+      .navbar-custom {
+        background: rgba(255,255,255,0.98);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      
+      .navbar-nav {
+        margin-top: 1rem;
+      }
+      
+      .navbar-nav .nav-link {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(25,118,210,0.1);
+      }
+      
+      .navbar-nav .nav-link:last-child {
+        border-bottom: none;
+      }
+      
+      .navbar-toggler {
+        display: block !important;
+        margin-left: auto;
+      }
+    }
+    
+    @media (min-width: 992px) {
+      .navbar-toggler {
+        display: none !important;
+      }
+    }
+    
+    .main-content {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+    }
+    
+    .page-title {
+      background: rgb(244, 244, 244);
+      text-align: center;
+      padding: 3rem;
+      height: 320px;
+      margin-bottom: 0px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .page-title h1 {
+      color: #1976d2;
+      font-weight: 650;
+      margin-bottom: 1rem;
+      font-size: 2.5rem;
+    }
+    
+    .page-title p {
+      color: #6c757d;
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    
+    .weather-tabs {
+      background: white;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .weather-tabs h2 {
+      color: #1976d2;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    
+    .weather-cards-container {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .weather-cards {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 0;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    
+    .weather-cards::-webkit-scrollbar {
+      display: none;
+    }
+    
+    
+    .weather-forecast-tabs {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .weather-forecast-tabs h3 {
+      color: #1976d2;
+      margin-bottom: 40px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 40px;
+    }
+    
+    .forecast-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .forecast-tab {
+      padding: 10px 20px;
+      border: 2px solid #e9ecef;
+      border-radius: 25px;
+      background: white;
+      color: #6c757d;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .forecast-tab:hover {
+      border-color: #1976d2;
+      color: #1976d2;
+      transform: translateY(-2px);
+    }
+    
+    .forecast-tab.active {
+      background: #1976d2;
+      border-color: #1976d2;
+      color: white;
+    }
+
+    
+    @media (max-width: 768px) {
+      .forecast-tabs {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+      }
+
+      .forecast-tab {
+        text-align: center;
+        width: 100%;
+        padding: 0.75rem 1rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .forecast-tab {
+        font-size: 0.9rem;
+        padding: 0.6rem 0.8rem;
+      }
+    }
+
+    
+    .weather-card-modern {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 20px;
+      padding: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      max-width: 600px;
+      margin: 0 auto;
+      margin-top: -30px;
+      margin-bottom: 50px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .weather-card-modern::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 200px;
+      height: 200px;
+      background: linear-gradient(45deg, rgba(135, 206, 235, 0.1), rgba(70, 130, 180, 0.05));
+      border-radius: 50%;
+      z-index: 0;
+    }
+    
+    .weather-card-modern::after {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      right: -30px;
+      width: 150px;
+      height: 150px;
+      background: linear-gradient(45deg, rgba(135, 206, 235, 0.08), rgba(70, 130, 180, 0.03));
+      border-radius: 50%;
+      z-index: 0;
+    }
+    
+    .current-weather-section {
+      display: flex;
+      align-items: center;
+      margin-bottom: 30px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .weather-icon-container {
+      margin-right: 25px;
+    }
+    
+    .weather-icon-modern {
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      border-radius: 50%;
+      border: 3px solid #2c3e50;
+    }
+    
+    .weather-icon-modern i {
+      font-size: 36px;
+      color: #2c3e50;
+    }
+    
+    .weather-info-container {
+      flex: 1;
+    }
+    
+    .weather-status {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .status-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #495057;
+      margin-right: 8px;
+    }
+    
+    .status-icon {
+      font-size: 12px;
+      color: #6c757d;
+    }
+    
+    .temperature-container {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .temperature-modern {
+      font-size: 48px;
+      font-weight: 700;
+      color: #2c3e50;
+      line-height: 1;
+    }
+    
+    .condition-modern {
+      font-size: 18px;
+      color: #495057;
+      font-weight: 500;
+    }
+    
+    .separator {
+      font-size: 16px;
+      color: #6c757d;
+      margin: 0 4px;
+    }
+    
+    .location-modern {
+      font-size: 16px;
+      color: #495057;
+      font-weight: 500;
+    }
+    
+    .weather-details-section {
+      margin-bottom: 25px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .detail-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .detail-item-modern {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 12px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 200px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .detail-icon {
+      font-size: 16px;
+      color: #495057;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .detail-label-modern {
+      font-size: 14px;
+      color: #6c757d;
+      font-weight: 500;
+    }
+    
+    .detail-value-modern {
+      font-size: 14px;
+      color: #2c3e50;
+      font-weight: 700;
+      margin-left: auto;
+    }
+    
+    .detail-arrow {
+      font-size: 12px;
+      color: #6c757d;
+      margin-left: 5px;
+    }
+    
+    .weather-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .btn-refresh, .btn-location {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #495057;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn-refresh:hover, .btn-location:hover {
+      background: rgba(255, 255, 255, 0.95);
+      transform: translateY(-2px);
+    }
+    
+    .btn-refresh i, .btn-location i {
+      font-size: 14px;
+    }
+    
+    .weather-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .weather-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .weather-card:hover::before {
+      left: 100%;
+    }
+    
+    .weather-card h4 {
+      color: #1976d2;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .weather-card .time-info {
+      color: #6c757d;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    
+    .weather-card .weather-icon {
+      font-size: 2.5rem;
+      margin: 1rem 0;
+    }
+    
+    .weather-card .temperature {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+    
+    .weather-card .condition {
+      color: #6c757d;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    
+    .weather-card .details {
+      font-size: 0.8rem;
+      color: #6c757d;
+    }
+    
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, #1976d2, #42a5f5);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-arrow:hover {
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+    
+    .nav-arrow i {
+      font-size: 1.2rem;
+      transition: transform 0.3s ease;
+    }
+    
+    .nav-arrow:hover i {
+      transform: scale(1.2);
+    }
+    
+    .nav-arrow.left {
+      left: 10px;
+    }
+    
+    .nav-arrow.right {
+      right: 10px;
+    }
+    
+    .warning-banner {
+      background: linear-gradient(135deg, #ff6b35, #f7931e);
+      color: white;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .warning-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .warning-banner:hover::before {
+      left: 100%;
+    }
+    
+    .warning-icon {
+      font-size: 1.5rem;
+      margin-right: 0.5rem;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    .footer {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 2rem 0;
+      margin-top: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #ffd700, #ffed4e, #ffd700);
+    }
+    
+    .contact-info {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    
+    .contact-info i {
+      margin-right: 0.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    .contact-info a {
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    
+    .contact-info a:hover {
+      color: #ffd700;
+      text-decoration: underline;
+    }
+    
+    .contact-info:hover i {
+      transform: scale(1.2);
+    }
+    
+    
+    .search-section .card {
+      border: none;
+    }
+    
+    .search-container {
+      position: relative;
+      max-width: 600px;
+      margin: 0 auto;
+      margin-bottom: -25px;
+      z-index: 1050;
+    }
+    
+    
+    input[list] {
+      position: relative;
+    }
+    
+    
+    input[list]:focus::-webkit-calendar-picker-indicator {
+      opacity: 0;
+    }
+    
+    
+    #locationOptions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+    }
+    
+    .modern-searchbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #efeff1 0%, #ffffff 100%);
+      border-radius: 25px;
+      padding: 8px;
+      border: 0.5px solid #333638;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+    
+    .modern-searchbar:focus-within {
+      transform: translateY(-2px);
+    }
+    
+    .search-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      margin-right: 15px;
+      transition: all 0.3s ease;
+    }
+    
+    .search-icon i {
+      color: rgb(0, 0, 0);
+      font-size: 18px;
+      transition: all 0.3s ease;
+    }
+    
+    .modern-searchbar:focus-within .search-icon {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+    
+    .modern-searchbar:focus-within .search-icon i {
+      transform: scale(1.1);
+    }
+    
+    .modern-searchbar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: rgb(0, 0, 0);
+      font-size: 16px;
+      font-weight: 500;
+      padding: 12px 0;
+      transition: all 0.3s ease;
+    }
+    
+    .modern-searchbar input::placeholder {
+      color: rgba(46, 42, 42, 0.7);
+      font-weight: 400;
+    }
+    
+    .modern-searchbar input:focus::placeholder {
+      color: rgba(46, 42, 42, 0.5);
+    }
+    
+    .search-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      margin-left: 15px;
+    }
+    
+    .modern-searchbar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+    
+    .modern-searchbar:focus-within::before {
+      transform: translateX(100%);
+    }
+    
+    .modern-searchbar input:focus {
+      transform: scale(1.02);
+    }
+    
+    
+    @media (max-width: 768px) {
+      .page-title {
+        height: 200px;
+        padding: 2rem 1rem;
+      }
+      
+      .page-title h1 {
+        font-size: 2rem;
+      }
+      
+      .page-title p {
+        font-size: 1rem;
+      }
+      
+      .modern-searchbar {
+        padding: 6px;
+        border-radius: 20px;
+      }
+      
+      .search-icon {
+        width: 40px;
+        height: 40px;
+        margin-right: 10px;
+      }
+      
+      .search-icon i {
+        font-size: 16px;
+      }
+      
+      .modern-searchbar input {
+        font-size: 14px;
+        padding: 10px 0;
+      }
+      
+      .search-loading {
+        width: 40px;
+        height: 40px;
+        margin-left: 10px;
+      }
+      
+      .search-loading i {
+        font-size: 16px;
+      }
+    }
+    
+    
+    datalist {
+      display: none; 
+    }
+    
+    
+    
+    .modern-searchbar:focus-within {
+      margin-bottom: 0;
+      padding-bottom: 8px;
+    }
+    
+    
+    .search-container:focus-within {
+      margin-bottom: -25px;
+    }
+    
+    
+    input[list]::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+    
+    
+    .modern-searchbar {
+      overflow: visible !important;
+    }
+    
+    
+    .search-section {
+      overflow: visible;
+    }
+    
+    .search-section .card {
+      overflow: visible;
+    }
+    
+    .search-section .card-body {
+      overflow: visible;
+    }
+    
+    
+    .search-container {
+      overflow: visible !important;
+    }
+    
+    
+    .bmkg-logo {
+      background: linear-gradient(45deg, #00a8cc, #00d2d3);
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0,168,204,0.3);
+      flex-shrink: 0;
+    }
+    
+    .bmkg-logo:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,168,204,0.4);
+    }
+    
+    .bmkg-logo i {
+      font-size: 1.8rem;
+      color: white;
+      transition: all 0.3s ease;
+    }
+    
+    .bmkg-logo:hover i {
+      transform: rotate(10deg);
+    }
+    
+    .bmkg-text h4 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0;
+    }
+    
+    .bmkg-text h5 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 0;
+      color: #ffd700;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+    
+    .current-time {
+      font-size: 0.9rem;
+    }
+    
+    .current-time .small {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="bmkg-header">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="d-flex align-items-center">
+            <div class="bmkg-logo">
+              <i class="fas fa-cloud-sun"></i>
+            </div>
+            <div class="bmkg-text">
+              <a href="{{ url_for('public.home') }}" class="text-decoration-none text-white">
+                <h4 class="mb-1">BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA</h4>
+                <h5 class="mb-0">BMKG</h5>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="current-time text-end">
+            <div id="currentTime" class="fw-bold"></div>
+            <div class="small">STANDAR WAKTU INDONESIA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <div class="navbar-nav w-100 d-flex justify-content-center">
+          <a class="nav-link" href="{{ url_for('public.home') }}">Beranda</a>
+          <a class="nav-link active" href="{{ url_for('public.cuaca') }}">Cuaca</a>
+          <a class="nav-link" href="{{ url_for('public.gempa') }}">Gempa Bumi</a>
+          <a class="nav-link" href="{{ url_for('public.edukasi') }}">Edukasi</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  
+  <div class="main-content">
+    
+        <div class="page-title">
+          <h1 id="pageTitle"><i class="fas fa-cloud-sun me-2"></i>Prakiraan Cuaca</h1>
+          <p>Informasi prakiraan cuaca terkini untuk berbagai kota di Indonesia</p>
+        </div>
+    
+    <div class="search-section mb-4">
+      <div class="container">
+        <div class="card">
+          <div class="card-body">
+            <div class="row justify-content-center">
+              <div class="col-md-10">
+                <div class="search-container">
+                  <div class="modern-searchbar">
+                    <div class="search-icon">
+                      <i class="fas fa-search"></i>
+                    </div>
+                    <input type="text"
+                           id="locationSearch"
+                           list="locationOptions"
+                           placeholder="Cari cuaca di wilayah Anda..."
+                           autocomplete="off"
+                           onkeydown="handleEnterKey(event)"
+                           oninput="handleLocationInput(event)"
+                           onchange="handleLocationSelection()">
+                    <datalist id="locationOptions"></datalist>
+                    <div class="search-loading" id="searchLoading" style="display: none;">
+                      <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    
+    <div class="weather-tabs">
+      <div class="container">
+        
+      <div id="locationStatus" class="alert alert-info" style="display: none;">
+        <i class="fas fa-map-marker-alt me-2"></i>
+        <span id="locationStatusText">Mendeteksi lokasi Anda...</span>
+                  </div>
+      
+      
+      <div id="weatherForecastTabs" class="weather-forecast-tabs" style="display: none;">
+        <div class="forecast-tabs">
+          <a href="javascript:void(0)" class="forecast-tab active" onclick="showForecastTab(event, 'current')">Saat ini</a>
+          <a href="javascript:void(0)" class="forecast-tab" onclick="showForecastTab(event, 'today')">Hari ini</a>
+          <a href="javascript:void(0)" class="forecast-tab" onclick="showForecastTab(event, 'tomorrow')">Besok</a>
+          <a href="javascript:void(0)" class="forecast-tab" onclick="showForecastTab(event, 'day_after_tomorrow')">Lusa</a>
+                    </div>
+                  </div>
+
+      
+      <div id="userWeatherCard" class="weather-card-modern" style="display: none;">
+        
+        <div id="currentWeatherSection" class="current-weather-section">
+          <div class="weather-icon-container">
+            <div id="weatherIcon" class="weather-icon-modern">
+              <i class="fas fa-sun"></i>
+                </div>
+                    </div>
+          
+          <div class="weather-info-container">
+            <div class="weather-status">
+              <span class="status-text">SAAT INI</span>
+              <i class="fas fa-info-circle status-icon"></i>
+                  </div>
+            
+            <div class="temperature-container">
+              <span id="weatherTemp" class="temperature-modern">33°C</span>
+              <span id="weatherCondition" class="condition-modern">Cerah</span>
+              <span class="separator"></span>
+              <span id="locationName" class="location-modern">di Gunung Sahari Selatan</span>
+                    </div>
+                  </div>
+                </div>
+        
+        
+        <div id="todayWeatherSection" class="current-weather-section" style="display: none;">
+          <div class="weather-icon-container">
+            <div id="todayWeatherIcon" class="weather-icon-modern">
+              <i class="fas fa-sun"></i>
+              </div>
+            </div>
+          
+          <div class="weather-info-container">
+            <div class="weather-status">
+              <span class="status-text">HARI INI</span>
+              <i class="fas fa-calendar-day status-icon"></i>
+              </div>
+            
+            <div class="temperature-container">
+              <span id="todayWeatherTemp" class="temperature-modern">32°C</span>
+              <span id="todayWeatherCondition" class="condition-modern">Cerah</span>
+              <span class="separator"></span>
+              <span id="todayLocationName" class="location-modern">di Gunung Sahari Selatan</span>
+            </div>
+          </div>
+        </div>
+        
+        
+        <div id="tomorrowWeatherSection" class="current-weather-section" style="display: none;">
+          <div class="weather-icon-container">
+            <div id="tomorrowWeatherIcon" class="weather-icon-modern">
+              <i class="fas fa-cloud-rain"></i>
+      </div>
+    </div>
+
+          <div class="weather-info-container">
+            <div class="weather-status">
+              <span class="status-text">BESOK</span>
+              <i class="fas fa-calendar-plus status-icon"></i>
+    </div>
+
+            <div class="temperature-container">
+              <span id="tomorrowWeatherTemp" class="temperature-modern">28°C</span>
+              <span id="tomorrowWeatherCondition" class="condition-modern">Hujan Ringan</span>
+              <span class="separator"></span>
+              <span id="tomorrowLocationName" class="location-modern">di Gunung Sahari Selatan</span>
+            </div>
+          </div>
+        </div>
+        
+        
+        <div id="dayAfterTomorrowWeatherSection" class="current-weather-section" style="display: none;">
+          <div class="weather-icon-container">
+            <div id="dayAfterTomorrowWeatherIcon" class="weather-icon-modern">
+              <i class="fas fa-cloud"></i>
+            </div>
+          </div>
+          
+          <div class="weather-info-container">
+            <div class="weather-status">
+              <span class="status-text">LUSA</span>
+              <i class="fas fa-calendar-check status-icon"></i>
+              </div>
+            
+            <div class="temperature-container">
+              <span id="dayAfterTomorrowWeatherTemp" class="temperature-modern">29°C</span>
+              <span id="dayAfterTomorrowWeatherCondition" class="condition-modern">Berawan</span>
+              <span class="separator"></span>
+              <span id="dayAfterTomorrowLocationName" class="location-modern">di Gunung Sahari Selatan</span>
+              </div>
+              </div>
+            </div>
+        
+        
+        <div class="weather-details-section">
+          <div class="detail-row">
+            <div class="detail-item-modern">
+              <i class="fas fa-tint detail-icon"></i>
+              <span class="detail-label-modern">Kelembapan:</span>
+              <span id="weatherHumidity" class="detail-value-modern">55%</span>
+              </div>
+            
+            <div class="detail-item-modern">
+              <i class="fas fa-wind detail-icon"></i>
+              <span class="detail-label-modern">Kecepatan Angin:</span>
+              <span id="weatherWind" class="detail-value-modern">10 km/jam</span>
+              </div>
+            
+            <div class="detail-item-modern">
+              <i class="fas fa-compass detail-icon"></i>
+              <span class="detail-label-modern">Arah Angin dari:</span>
+              <span id="weatherWindDir" class="detail-value-modern">Timur Laut</span>
+              <i class="fas fa-arrow-up-right detail-arrow"></i>
+              </div>
+            </div>
+        </div>
+        
+        
+        <div class="weather-actions">
+          <button class="btn-refresh" onclick="refreshWeather()">
+            <i class="fas fa-sync-alt"></i> Perbarui
+          </button>
+          <button class="btn-location" onclick="requestLocation()">
+            <i class="fas fa-map-marker-alt"></i> Deteksi Ulang Lokasi
+          </button>
+        </div>
+      </div>
+      
+      
+      <div id="weatherError" class="alert alert-warning" style="display: none;">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span id="errorMessage">Tidak dapat mendeteksi lokasi atau memuat data cuaca.</span>
+        <button class="btn btn-outline-warning btn-sm ms-2" onclick="requestLocation()">
+          <i class="fas fa-map-marker-alt me-1"></i>Coba Lagi
+        </button>
+      </div>
+      </div>
+    </div>
+
+    
+    <div class="container">
+    <div class="row mt-4">
+      <div class="col-md-4 mb-3">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <i class="fas fa-thermometer-half text-primary mb-3" style="font-size: 2rem;"></i>
+            <h5 class="card-title">Suhu</h5>
+            <p class="card-text">Informasi suhu terkini untuk berbagai wilayah di Indonesia</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <i class="fas fa-wind text-info mb-3" style="font-size: 2rem;"></i>
+            <h5 class="card-title">Angin</h5>
+            <p class="card-text">Data kecepatan dan arah angin untuk perencanaan aktivitas</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <i class="fas fa-tint text-primary mb-3" style="font-size: 2rem;"></i>
+            <h5 class="card-title">Kelembapan</h5>
+            <p class="card-text">Tingkat kelembapan udara untuk kenyamanan beraktivitas</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-12 text-center">
+          <h5 class="mb-3">BMKG - Badan Meteorologi, Klimatologi, dan Geofisika</h5>
+          <div class="contact-info">
+            <div><a href="https://www.bmkg.go.id" target="_blank"><i class="fas fa-globe"></i> www.bmkg.go.id</a></div>
+          </div>
+          <hr class="my-3">
+          <div class="mb-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">
+              <i class="fas fa-sign-in-alt me-1"></i>
+              Masuk Admin/Petugas
+            </a>
+          </div>
+          <p class="mb-0">&copy; 2025 BMKG. Semua hak dilindungi.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    function updateTime() {
+      const now = new Date();
+      const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        timeZone: 'Asia/Jakarta'
+      };
+      document.getElementById('currentTime').textContent = now.toLocaleDateString('id-ID', options);
+    }
+    
+    setInterval(updateTime, 1000);
+    updateTime();
+    
+    function scrollWeatherCards(direction) {
+      const container = document.getElementById('weatherCards');
+      const scrollAmount = 220;
+      
+      if (direction === 'left') {
+        container.scrollLeft -= scrollAmount;
+      } else {
+        container.scrollLeft += scrollAmount;
+      }
+    }
+    
+    let autoScrollInterval;
+    function startAutoScroll() {
+      autoScrollInterval = setInterval(() => {
+        const container = document.getElementById('weatherCards');
+        const maxScroll = container.scrollWidth - container.clientWidth;
+        if (container.scrollLeft >= maxScroll - 50) {
+          container.scrollLeft = 0;
+        } else {
+          container.scrollLeft += 200;
+        }
+      }, 4000);
+    }
+    
+    function stopAutoScroll() {
+      clearInterval(autoScrollInterval);
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      startAutoScroll();
+      
+      const weatherContainer = document.querySelector('.weather-cards-container');
+      weatherContainer.addEventListener('mouseenter', stopAutoScroll);
+      weatherContainer.addEventListener('mouseleave', startAutoScroll);
+      
+      initializeSearch();
+      
+      const initialCode = '{{ initial_code }}';
+      const initialLocation = '{{ initial_location }}';
+      
+      if (initialCode && initialCode !== '') {
+        loadWeatherByCode(initialCode, initialLocation);
+      }
+    });
+    
+    function handleEnterKey(event) {
+      if (event.key === 'Enter' || event.keyCode === 13) {
+        event.preventDefault();
+        event.stopPropagation();
+        searchLocation();
+      }
+    }
+    
+    
+    function initializeSearch() {
+      const searchInput = document.getElementById('locationSearch');
+      const datalist = document.getElementById('locationOptions');
+      let searchTimeout;
+      
+      if (!searchInput) {
+        console.error('Search input element not found');
+        return;
+      }
+      
+      if (!datalist) {
+        console.error('Datalist element not found');
+        return;
+      }
+      
+      console.log('Search initialized with HTML5 autocomplete');
+      
+      let lastValue = '';
+      
+      searchInput.addEventListener('input', function(e) {
+        const query = this.value.trim();
+        
+        if (query !== lastValue) {
+          lastValue = query;
+          
+          clearTimeout(searchTimeout);
+          
+          if (query.length < 3) {
+            datalist.innerHTML = '';
+            if (query.length === 0) {
+              resetPageTitle();
+            }
+            return;
+          }
+          
+          searchTimeout = setTimeout(() => {
+            fetchSuggestionsForAutocomplete(query);
+          }, 300);
+        }
+      });
+    }
+    
+    function handleLocationInput(event) {
+      const query = event.target.value.trim();
+      if (query.length >= 3) {
+        fetchSuggestionsForAutocomplete(query);
+      } else {
+        document.getElementById('locationOptions').innerHTML = '';
+      }
+    }
+    
+    function fetchSuggestionsForAutocomplete(query) {
+      console.log('fetchSuggestionsForAutocomplete called with query:', query);
+      
+      if (!query || query.length < 3) {
+        return;
+      }
+      
+      const url = `/search-locations?q=${encodeURIComponent(query)}`;
+      console.log('Fetching from URL:', url);
+      
+      fetch(url)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log('Data received:', data);
+          if (Array.isArray(data)) {
+            populateDatalist(data);
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching suggestions:', error);
+        });
+    }
+    
+    function populateDatalist(suggestions) {
+      const datalist = document.getElementById('locationOptions');
+      if (!datalist) {
+        console.error('Datalist not found');
+        return;
+      }
+      
+      datalist.innerHTML = '';
+      
+      suggestions.forEach((suggestion, index) => {
+        const name = suggestion.name || suggestion.village || '';
+        const code = suggestion.code || '';
+        const district = suggestion.district || '';
+        const city = suggestion.city || '';
+        const province = suggestion.province || '';
+        
+        let displayText = '';
+        const parts = [];
+        
+        if (name) parts.push(name);
+        if (district) parts.push(district);
+        
+        const locationParts = [];
+        if (city) locationParts.push(city);
+        if (province) locationParts.push(province);
+        
+        if (locationParts.length > 0) {
+          displayText = parts.join(', ') + ' (' + locationParts.join(', ') + ')';
+        } else if (parts.length > 0) {
+          displayText = parts.join(', ');
+        } else {
+          displayText = suggestion.display || name || '';
+        }
+        
+        const option = document.createElement('option');
+        option.value = displayText;
+        option.setAttribute('data-code', code);
+        option.setAttribute('data-name', name);
+        option.setAttribute('data-display', displayText);
+        
+        datalist.appendChild(option);
+      });
+      
+      console.log(`Populated datalist with ${suggestions.length} options`);
+    }
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    function handleLocationSelection() {
+      const searchInput = document.getElementById('locationSearch');
+      const selectedValue = searchInput.value;
+      
+      if (!selectedValue || selectedValue.length < 3) {
+        return;
+      }
+      
+      const datalist = document.getElementById('locationOptions');
+      if (datalist) {
+        const options = datalist.querySelectorAll('option');
+        for (let option of options) {
+          if (option.value === selectedValue) {
+            const code = option.getAttribute('data-code');
+            const name = option.getAttribute('data-name');
+            
+            if (code && name) {
+              window.selectedLocationCode = code;
+              window.selectedLocationName = name;
+              
+              updatePageTitle(name);
+              
+              console.log('Location selected:', name, code);
+            }
+            break;
+          }
+        }
+      }
+    }
+    
+    function loadWeatherByCode(code, locationName) {
+      const userWeatherCard = document.getElementById('userWeatherCard');
+      const weatherForecastTabs = document.getElementById('weatherForecastTabs');
+      const locationStatus = document.getElementById('locationStatus');
+      
+      locationStatus.style.display = 'block';
+      document.getElementById('locationStatusText').textContent = 'Memuat data cuaca...';
+      userWeatherCard.style.display = 'none';
+      weatherForecastTabs.style.display = 'none';
+      
+      fetch('/search-weather', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          location: locationName,
+          code: code
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        locationStatus.style.display = 'none';
+        if (data.error) {
+          alert('Error: ' + data.error);
+        } else {
+          displayLocationWeather(data);
+          
+          const searchInput = document.getElementById('locationSearch');
+          if (searchInput && locationName) {
+            searchInput.value = locationName;
+          }
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        locationStatus.style.display = 'none';
+        alert('Terjadi kesalahan saat mengambil data cuaca');
+      });
+    }
+    
+    function searchLocation() {
+      const location = document.getElementById('locationSearch').value.trim();
+      
+      if (!location) {
+        alert('Silakan masukkan nama kelurahan/desa');
+        return;
+      }
+      
+      const searchInput = document.getElementById('locationSearch');
+      const searchLoading = document.getElementById('searchLoading');
+      const originalPlaceholder = searchInput.placeholder;
+      searchInput.placeholder = 'Mencari cuaca...';
+      searchInput.disabled = true;
+      searchLoading.style.display = 'flex';
+      
+      handleLocationSelection();
+      
+      let requestData;
+      if (window.selectedLocationCode) {
+        requestData = { 
+          location: window.selectedLocationName || location,
+          code: window.selectedLocationCode 
+        };
+      } else {
+        requestData = { location: location };
+      }
+      
+      fetch('/search-weather', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestData)
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.error) {
+          alert('Error: ' + data.error);
+        } else {
+          displayLocationWeather(data);
+          
+          if (data.kodewilayah_adm4 && data.location_name) {
+            const newUrl = `/cuaca?code=${encodeURIComponent(data.kodewilayah_adm4)}&location=${encodeURIComponent(data.location_name)}`;
+            window.history.pushState({}, '', newUrl);
+          }
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Terjadi kesalahan saat mencari cuaca');
+      })
+      .finally(() => {
+        searchInput.placeholder = originalPlaceholder;
+        searchInput.disabled = false;
+        searchLoading.style.display = 'none';
+        searchInput.focus();
+      });
+    }
+    
+    function displayLocationWeather(weatherData) {
+       const selectedContainer = document.getElementById('selectedLocationWeather');
+       if (selectedContainer) {
+         selectedContainer.style.display = 'none';
+       }
+       
+       updatePageTitle(weatherData.location_name || 'Lokasi tidak ditemukan');
+       
+       const userWeatherCard = document.getElementById('userWeatherCard');
+       const weatherForecastTabs = document.getElementById('weatherForecastTabs');
+       const locationName = document.getElementById('locationName');
+       const weatherTemp = document.getElementById('weatherTemp');
+       const weatherCondition = document.getElementById('weatherCondition');
+       const weatherIcon = document.getElementById('weatherIcon');
+       const weatherHumidity = document.getElementById('weatherHumidity');
+       const weatherWind = document.getElementById('weatherWind');
+       const weatherWindDir = document.getElementById('weatherWindDir');
+      
+      if (weatherData.error) {
+         locationName.textContent = `di ${weatherData.location_name || 'Lokasi tidak ditemukan'}`;
+         weatherTemp.textContent = '-°C';
+         weatherCondition.textContent = 'Data tidak tersedia';
+         weatherHumidity.textContent = '-%';
+         weatherWind.textContent = '- km/jam';
+         weatherWindDir.textContent = '-';
+         weatherIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+         
+         weatherForecastTabs.style.display = 'none';
+      } else {
+         // Store forecast data globally
+         currentForecastData = {
+           current: {
+             temp: weatherData.temp,
+             condition: weatherData.condition,
+             humidity: weatherData.humidity,
+             wind_speed: weatherData.wind_speed,
+             wind_direction: weatherData.wind_direction,
+             icon: weatherData.icon
+           },
+           today: weatherData.forecast && weatherData.forecast.today ? weatherData.forecast.today : null,
+           tomorrow: weatherData.forecast && weatherData.forecast.tomorrow ? weatherData.forecast.tomorrow : null,
+           day_after_tomorrow: weatherData.forecast && weatherData.forecast.day_after_tomorrow ? weatherData.forecast.day_after_tomorrow : null
+         };
+         
+         locationName.textContent = `di ${weatherData.location_name}`;
+         weatherTemp.textContent = `${weatherData.temp}°C`;
+         weatherCondition.textContent = weatherData.condition;
+         weatherHumidity.textContent = `${weatherData.humidity}%`;
+         weatherWind.textContent = `${weatherData.wind_speed} km/jam`;
+         weatherWindDir.textContent = weatherData.wind_direction;
+        
+         let iconClass = 'fas fa-cloud';
+        if (weatherData.icon === 'sun') {
+           iconClass = 'fas fa-sun';
+        } else if (weatherData.icon === 'rain') {
+           iconClass = 'fas fa-cloud-rain';
+        } else if (weatherData.icon === 'cloud') {
+           iconClass = 'fas fa-cloud';
+        } else if (weatherData.icon === 'clouds') {
+           iconClass = 'fas fa-clouds';
+         }
+         
+         weatherIcon.innerHTML = `<i class="${iconClass}"></i>`;
+         
+         // Update forecast sections if forecast data is available
+         if (weatherData.forecast) {
+           if (weatherData.forecast.today) {
+             document.getElementById('todayLocationName').textContent = `di ${weatherData.location_name}`;
+             document.getElementById('todayWeatherTemp').textContent = `${weatherData.forecast.today.temp}°C`;
+             document.getElementById('todayWeatherCondition').textContent = weatherData.forecast.today.condition;
+             const todayIcon = document.getElementById('todayWeatherIcon');
+             todayIcon.innerHTML = `<i class="${getWeatherIconClass(weatherData.forecast.today.icon)}"></i>`;
+           }
+           
+           if (weatherData.forecast.tomorrow) {
+             document.getElementById('tomorrowLocationName').textContent = `di ${weatherData.location_name}`;
+             document.getElementById('tomorrowWeatherTemp').textContent = `${weatherData.forecast.tomorrow.temp}°C`;
+             document.getElementById('tomorrowWeatherCondition').textContent = weatherData.forecast.tomorrow.condition;
+             const tomorrowIcon = document.getElementById('tomorrowWeatherIcon');
+             tomorrowIcon.innerHTML = `<i class="${getWeatherIconClass(weatherData.forecast.tomorrow.icon)}"></i>`;
+           }
+           
+           if (weatherData.forecast.day_after_tomorrow) {
+             document.getElementById('dayAfterTomorrowLocationName').textContent = `di ${weatherData.location_name}`;
+             document.getElementById('dayAfterTomorrowWeatherTemp').textContent = `${weatherData.forecast.day_after_tomorrow.temp}°C`;
+             document.getElementById('dayAfterTomorrowWeatherCondition').textContent = weatherData.forecast.day_after_tomorrow.condition;
+             const dayAfterTomorrowIcon = document.getElementById('dayAfterTomorrowWeatherIcon');
+             dayAfterTomorrowIcon.innerHTML = `<i class="${getWeatherIconClass(weatherData.forecast.day_after_tomorrow.icon)}"></i>`;
+           }
+           
+           weatherForecastTabs.style.display = 'block';
+         } else {
+           weatherForecastTabs.style.display = 'none';
+         }
+       }
+       
+       userWeatherCard.style.display = 'block';
+       
+       const weatherError = document.getElementById('weatherError');
+       if (weatherError) {
+         weatherError.style.display = 'none';
+       }
+       
+       userWeatherCard.scrollIntoView({ behavior: 'smooth' });
+     }
+    
+    let userLocation = null;
+    let weatherData = null;
+    let currentForecastData = null; // Store forecast data globally
+    
+    function requestLocation() {
+      const locationStatus = document.getElementById('locationStatus');
+      const locationStatusText = document.getElementById('locationStatusText');
+      const userWeatherCard = document.getElementById('userWeatherCard');
+      const weatherError = document.getElementById('weatherError');
+      
+      locationStatus.style.display = 'block';
+      locationStatusText.textContent = 'Mendeteksi lokasi Anda...';
+      userWeatherCard.style.display = 'none';
+      weatherError.style.display = 'none';
+      
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(position) {
+            userLocation = {
+              lat: position.coords.latitude,
+              lon: position.coords.longitude
+            };
+            
+            locationStatusText.textContent = 'Lokasi berhasil dideteksi, memuat data cuaca...';
+            loadWeatherData();
+          },
+          function(error) {
+            console.error('Geolocation error:', error);
+            showLocationError(error);
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 300000 // 5 minutes
+          }
+        );
+      } else {
+        showLocationError({ message: 'Geolocation tidak didukung oleh browser ini' });
+      }
+    }
+    
+    function loadWeatherData() {
+      if (!userLocation) {
+        showWeatherError('Lokasi tidak tersedia');
+        return;
+      }
+      
+      fetch('/api/weather/location', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          lat: userLocation.lat,
+          lon: userLocation.lon
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        weatherData = data;
+        displayWeatherData(data);
+      })
+      .catch(error => {
+        console.error('Error loading weather data:', error);
+        showWeatherError('Gagal memuat data cuaca');
+      });
+    }
+    
+    function displayWeatherData(data) {
+      const locationStatus = document.getElementById('locationStatus');
+      const userWeatherCard = document.getElementById('userWeatherCard');
+      const weatherForecastTabs = document.getElementById('weatherForecastTabs');
+      
+      locationStatus.style.display = 'none';
+      
+      // Store forecast data globally
+      currentForecastData = {
+        current: {
+          temp: data.temp,
+          condition: data.condition,
+          humidity: data.humidity,
+          wind_speed: data.wind_speed,
+          wind_direction: data.wind_direction,
+          icon: data.icon
+        },
+        today: data.forecast && data.forecast.today ? data.forecast.today : null,
+        tomorrow: data.forecast && data.forecast.tomorrow ? data.forecast.tomorrow : null,
+        day_after_tomorrow: data.forecast && data.forecast.day_after_tomorrow ? data.forecast.day_after_tomorrow : null
+      };
+      
+      updatePageTitle(data.location || 'Lokasi Anda');
+      
+      document.getElementById('locationName').textContent = `di ${data.location || 'Lokasi Anda'}`;
+      document.getElementById('weatherTemp').textContent = `${data.temp}°C`;
+      document.getElementById('weatherCondition').textContent = data.condition;
+      document.getElementById('weatherHumidity').textContent = `${data.humidity}%`;
+      document.getElementById('weatherWind').textContent = `${data.wind_speed} km/jam`;
+      document.getElementById('weatherWindDir').textContent = data.wind_direction;
+      
+      const weatherIcon = document.getElementById('weatherIcon');
+      const iconClass = getWeatherIconClass(data.icon);
+      weatherIcon.innerHTML = `<i class="${iconClass}"></i>`;
+      
+      if (data.forecast) {
+        if (data.forecast.today) {
+          document.getElementById('todayLocationName').textContent = `di ${data.location || 'Lokasi Anda'}`;
+          document.getElementById('todayWeatherTemp').textContent = `${data.forecast.today.temp}°C`;
+          document.getElementById('todayWeatherCondition').textContent = data.forecast.today.condition;
+          const todayIcon = document.getElementById('todayWeatherIcon');
+          todayIcon.innerHTML = `<i class="${getWeatherIconClass(data.forecast.today.icon)}"></i>`;
+        }
+        
+        if (data.forecast.tomorrow) {
+          document.getElementById('tomorrowLocationName').textContent = `di ${data.location || 'Lokasi Anda'}`;
+          document.getElementById('tomorrowWeatherTemp').textContent = `${data.forecast.tomorrow.temp}°C`;
+          document.getElementById('tomorrowWeatherCondition').textContent = data.forecast.tomorrow.condition;
+          const tomorrowIcon = document.getElementById('tomorrowWeatherIcon');
+          tomorrowIcon.innerHTML = `<i class="${getWeatherIconClass(data.forecast.tomorrow.icon)}"></i>`;
+        }
+        
+        if (data.forecast.day_after_tomorrow) {
+          document.getElementById('dayAfterTomorrowLocationName').textContent = `di ${data.location || 'Lokasi Anda'}`;
+          document.getElementById('dayAfterTomorrowWeatherTemp').textContent = `${data.forecast.day_after_tomorrow.temp}°C`;
+          document.getElementById('dayAfterTomorrowWeatherCondition').textContent = data.forecast.day_after_tomorrow.condition;
+          const dayAfterTomorrowIcon = document.getElementById('dayAfterTomorrowWeatherIcon');
+          dayAfterTomorrowIcon.innerHTML = `<i class="${getWeatherIconClass(data.forecast.day_after_tomorrow.icon)}"></i>`;
+        }
+        
+        weatherForecastTabs.style.display = 'block';
+      }
+      
+      userWeatherCard.style.display = 'block';
+    }
+    
+    function showForecastTab(event, tabType) {
+      // Prevent default anchor behavior and page scroll
+      if (event) {
+        event.preventDefault();
+      }
+      
+      document.querySelectorAll('.forecast-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      if (event && event.target) {
+        event.target.classList.add('active');
+      }
+      
+      document.getElementById('currentWeatherSection').style.display = 'none';
+      document.getElementById('todayWeatherSection').style.display = 'none';
+      document.getElementById('tomorrowWeatherSection').style.display = 'none';
+      document.getElementById('dayAfterTomorrowWeatherSection').style.display = 'none';
+      
+      // Update weather details based on selected tab
+      if (currentForecastData) {
+        let selectedData = null;
+        
+        if (tabType === 'current') {
+          document.getElementById('currentWeatherSection').style.display = 'flex';
+          selectedData = currentForecastData.current;
+        } else if (tabType === 'today') {
+          document.getElementById('todayWeatherSection').style.display = 'flex';
+          selectedData = currentForecastData.today;
+        } else if (tabType === 'tomorrow') {
+          document.getElementById('tomorrowWeatherSection').style.display = 'flex';
+          selectedData = currentForecastData.tomorrow;
+        } else if (tabType === 'day_after_tomorrow') {
+          document.getElementById('dayAfterTomorrowWeatherSection').style.display = 'flex';
+          selectedData = currentForecastData.day_after_tomorrow;
+        }
+        
+        // Update humidity, wind speed, and wind direction
+        if (selectedData) {
+          document.getElementById('weatherHumidity').textContent = `${selectedData.humidity || '75'}%`;
+          document.getElementById('weatherWind').textContent = `${selectedData.wind_speed || '10'} km/jam`;
+          document.getElementById('weatherWindDir').textContent = selectedData.wind_direction || 'Timur';
+        }
+      } else {
+        // If no forecast data, just show the selected section
+        if (tabType === 'current') {
+          document.getElementById('currentWeatherSection').style.display = 'flex';
+        } else if (tabType === 'today') {
+          document.getElementById('todayWeatherSection').style.display = 'flex';
+        } else if (tabType === 'tomorrow') {
+          document.getElementById('tomorrowWeatherSection').style.display = 'flex';
+        } else if (tabType === 'day_after_tomorrow') {
+          document.getElementById('dayAfterTomorrowWeatherSection').style.display = 'flex';
+        }
+      }
+    }
+    
+    function updatePageTitle(locationName) {
+      const pageTitle = document.getElementById('pageTitle');
+      if (pageTitle && locationName) {
+        pageTitle.innerHTML = `<i class="fas fa-cloud-sun me-2"></i>Prakiraan Cuaca ${locationName}`;
+      }
+    }
+    
+    function resetPageTitle() {
+      const pageTitle = document.getElementById('pageTitle');
+      if (pageTitle) {
+        pageTitle.innerHTML = `<i class="fas fa-cloud-sun me-2"></i>Prakiraan Cuaca`;
+      }
+    }
+    
+    function getWeatherIconClass(icon) {
+      const iconClasses = {
+        'sun': 'fas fa-sun',
+        'rain': 'fas fa-cloud-rain',
+        'cloud': 'fas fa-cloud',
+        'clouds': 'fas fa-clouds',
+        'cloud-sun': 'fas fa-cloud-sun',
+        'cloud-showers-heavy': 'fas fa-cloud-showers-heavy',
+        'bolt': 'fas fa-bolt',
+        'snowflake': 'fas fa-snowflake',
+        'smog': 'fas fa-smog',
+        'wind': 'fas fa-wind',
+        'moon': 'fas fa-moon',
+        'cloud-moon': 'fas fa-cloud-moon',
+        'cloud-moon-rain': 'fas fa-cloud-moon-rain'
+      };
+      return iconClasses[icon] || 'fas fa-sun';
+    }
+    
+    function showLocationError(error) {
+      const locationStatus = document.getElementById('locationStatus');
+      const weatherError = document.getElementById('weatherError');
+      const errorMessage = document.getElementById('errorMessage');
+      
+      let message = 'Tidak dapat mendeteksi lokasi Anda.';
+      
+      switch(error.code) {
+        case error.PERMISSION_DENIED:
+          message = 'Akses lokasi ditolak. Silakan izinkan akses lokasi untuk melihat cuaca di area Anda.';
+          break;
+        case error.POSITION_UNAVAILABLE:
+          message = 'Informasi lokasi tidak tersedia.';
+          break;
+        case error.TIMEOUT:
+          message = 'Permintaan lokasi timeout.';
+          break;
+      }
+      
+      locationStatus.style.display = 'none';
+      errorMessage.textContent = message;
+      weatherError.style.display = 'block';
+    }
+    
+    function showWeatherError(message) {
+      const locationStatus = document.getElementById('locationStatus');
+      const weatherError = document.getElementById('weatherError');
+      const errorMessage = document.getElementById('errorMessage');
+      
+      locationStatus.style.display = 'none';
+      errorMessage.textContent = message;
+      weatherError.style.display = 'block';
+    }
+    
+    function refreshWeather() {
+      if (userLocation) {
+        loadWeatherData();
+      } else {
+        requestLocation();
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      const initialCode = '{{ initial_code }}';
+      
+      if (!initialCode || initialCode === '') {
+        requestLocation();
+      }
+    });
+  </script>
+</body>
+</html>

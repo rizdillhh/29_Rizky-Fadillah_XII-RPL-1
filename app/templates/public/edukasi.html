@@ -1,0 +1,935 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edukasi Gempa Bumi dan Tsunami - BMKG</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+      min-height: 100vh;
+    }
+    
+    .bmkg-header {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 1rem 0;
+    }
+    
+    .bmkg-logo {
+      background: linear-gradient(45deg, #00a8cc, #00d2d3);
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+    
+    .bmkg-logo:hover {
+      transform: translateY(-2px);
+    }
+    
+    .bmkg-logo i {
+      font-size: 1.8rem;
+      color: white;
+      transition: all 0.3s ease;
+    }
+    
+    .bmkg-logo:hover i {
+      transform: rotate(10deg);
+    }
+    
+    .bmkg-text h4 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0;
+    }
+    
+    .bmkg-text h5 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 0;
+      color: #ffd700;
+    }
+    
+    .current-time {
+      font-size: 0.9rem;
+    }
+    
+    .current-time .small {
+      
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+    
+    .navbar-custom {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+    }
+    
+    .navbar-custom .nav-link {
+      color: #1976d2;
+      font-weight: 500;
+      padding: 0.75rem 1rem;
+      transition: all 0.3s ease;
+      position: relative;
+      text-align: center;
+      min-width: 120px;
+    }
+    
+    .navbar-custom .nav-link:hover {
+      color: #1565c0;
+      background: rgba(25,118,210,0.1);
+      border-radius: 6px;
+    }
+    
+    .navbar-custom .nav-link.active {
+      color: #1565c0;
+      background: rgba(25,118,210,0.15);
+      border-radius: 6px;
+    }
+    
+    .navbar-brand {
+      color: #1976d2 !important;
+      font-weight: 600;
+      font-size: 1.25rem;
+    }
+    
+    .navbar-brand:hover {
+      color: #1565c0 !important;
+    }
+    
+    .navbar-toggler {
+      border: 1px solid #1976d2;
+      padding: 0.25rem 0.5rem;
+    }
+    
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.2rem rgba(25,118,210,0.25);
+    }
+    
+    .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2825, 118, 210, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+    
+    @media (max-width: 991.98px) {
+      .navbar-custom {
+        background: rgba(255,255,255,0.98);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      
+      .navbar-nav {
+        margin-top: 1rem;
+      }
+      
+      .navbar-nav .nav-link {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(25,118,210,0.1);
+      }
+      
+      .navbar-nav .nav-link:last-child {
+        border-bottom: none;
+      }
+      
+      .navbar-toggler {
+        display: block !important;
+        margin-left: auto;
+      }
+    }
+    
+    @media (min-width: 992px) {
+      .navbar-toggler {
+        display: none !important;
+      }
+    }
+    
+    .main-content {
+      padding: 0;
+      width: 100%;
+      max-width: none;
+    }
+    
+    .main-content .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 15px;
+    }
+    
+    .page-title {
+      background: rgb(244, 244, 244);
+      text-align: center;
+      padding: 3rem;
+      height: 320px;
+      margin-bottom: 0px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .page-title h1 {
+      color: #1976d2;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    
+    .page-title p {
+      color: #6c757d;
+      margin: 0;
+    }
+    
+    .education-tabs {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .education-tab {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      color: #495057;
+      padding: 0.75rem 1.5rem;
+      margin-right: 0.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    
+    .education-tab.active {
+      background: #1976d2;
+      color: white;
+      border-color: #1976d2;
+    }
+    
+    .education-tab:hover {
+      background: #e9ecef;
+      text-decoration: none;
+      color: #495057;
+    }
+    
+    .education-tab.active:hover {
+      background: #1565c0;
+      color: white;
+    }
+
+    
+    @media (max-width: 768px) {
+      .education-tabs .d-flex {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+      }
+
+      .education-tab {
+        margin-right: 0;
+        text-align: center;
+        width: 100%;
+        padding: 0.75rem 1rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .education-tab {
+        font-size: 0.9rem;
+        padding: 0.6rem 0.8rem;
+      }
+    }
+    
+    .education-section {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .section-title {
+      color: #1976d2;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      font-size: 1.5rem;
+    }
+    
+    .section-title i {
+      margin-right: 0.75rem;
+      color: #ff6b35;
+      font-size: 1.8rem;
+    }
+    
+    .education-card {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      border: 2px solid #efefef;
+      margin-bottom: 50px;
+      transition: all 0.3s ease;
+    }
+    
+    .education-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .education-card h5 {
+      color: #1976d2;
+      font-weight: 600;
+      font-size: 20px;
+      margin-bottom: 0.75rem;
+    }
+    
+    .education-card p {
+      color: #495057;
+      margin-bottom: 0.5rem;
+    }
+    
+    .education-card ul {
+      color: #495057;
+      margin-bottom: 0;
+    }
+    
+    .education-card ul li {
+      margin-bottom: 0.25rem;
+    }
+    
+    
+    .education-step ul {
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 0;
+    }
+    
+    .education-step ul li {
+      margin-bottom: 0.5rem;
+      padding-left: 0.5rem;
+    }
+    
+    .education-step h6 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    
+    .alert-custom {
+      border-radius: 12px;
+      border: none;
+    }
+    
+    .footer {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 2rem 0;
+      margin-top: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #ffd700, #ffed4e, #ffd700);
+    }
+    
+    .contact-info {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    
+    .contact-info i {
+      margin-right: 0.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    .contact-info a {
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    
+    .contact-info a:hover {
+      color: #ffd700;
+      text-decoration: underline;
+    }
+    
+    .contact-info:hover i {
+      transform: scale(1.2);
+    }
+    
+    .mmi-scale-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      border: 2px solid transparent;
+      height: 100%;
+    }
+    
+    .mmi-scale-card img {
+      max-height: 120px;
+      width: auto;
+      border-radius: 8px;
+    }
+    
+    .mmi-scale-card h6 {
+      color: #1976d2;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .mmi-scale-card p {
+      color: #495057;
+      font-size: 0.9rem;
+      margin-bottom: 0;
+      line-height: 1.4;
+    }
+    
+    .earthquake-prevention {
+      border-left-color: #28a745;
+    }
+    
+    .tsunami-education {
+      border-left-color: #dc3545;
+    }
+    
+    .mmi-education {
+      border-left-color: #17a2b8;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="bmkg-header">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="d-flex align-items-center">
+            <div class="bmkg-logo">
+              <i class="fas fa-cloud-sun"></i>
+            </div>
+            <div class="bmkg-text">
+              <a href="{{ url_for('public.home') }}" class="text-decoration-none text-white">
+                <h4 class="mb-1">BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA</h4>
+                <h5 class="mb-0">BMKG</h5>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="current-time text-end">
+            <div id="currentTime" class="fw-bold"></div>
+            <div class="small">STANDAR WAKTU INDONESIA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <div class="navbar-nav w-100 d-flex justify-content-center">
+          <a class="nav-link" href="{{ url_for('public.home') }}">Beranda</a>
+          <a class="nav-link" href="{{ url_for('public.cuaca') }}">Cuaca</a>
+          <a class="nav-link" href="{{ url_for('public.gempa') }}">Gempa Bumi</a>
+          <a class="nav-link active" href="{{ url_for('public.edukasi') }}">Edukasi</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  
+  <div class="main-content">
+    
+    <div class="page-title">
+      <h1><i class="fas fa-graduation-cap me-2"></i>Edukasi Gempa Bumi dan Tsunami</h1>
+      <p>Panduan lengkap untuk memahami dan menghadapi bencana gempa bumi dan tsunami</p>
+    </div>
+
+    
+    <div class="container">
+      <div class="education-tabs">
+        <div class="d-flex align-items-center">
+          <a href="#antisipasi" class="education-tab active" onclick="showTab('antisipasi')">
+            <i class="fas fa-shield-alt me-2"></i>Antisipasi Gempa Bumi
+          </a>
+          <a href="#gempa-tsunami" class="education-tab" onclick="showTab('gempa-tsunami')">
+            <i class="fas fa-wave-square me-2"></i>Gempa Bumi dan Tsunami
+          </a>
+          <a href="#skala-mmi" class="education-tab" onclick="showTab('skala-mmi')">
+            <i class="fas fa-chart-line me-2"></i>Skala MMI
+          </a>
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="antisipasi-section" class="education-section">
+      <div class="container">
+      <h2 class="section-title">
+        <i class="fas fa-shield-alt"></i>
+        Antisipasi Gempa Bumi
+      </h2>
+
+      
+      <div class="education-card">
+        <div class="row">
+          <div class="col-md-3 text-center mb-3 mb-md-0">
+            <div class="education-illustration">
+              <i class="fas fa-home fa-5x text-primary"></i>
+            </div>
+          </div>
+          <div class="col-md-9">
+            <h5><span class="step-number"></span> Sebelum Gempa Bumi Terjadi</h5>
+            <p class="text-muted mb-4">Persiapan yang harus dilakukan sebelum gempa bumi terjadi:</p>
+            
+             <div class="row">
+               <div class="col-12 mb-4">
+                   <div class="education-step">
+                     <h6><i class="fas fa-search me-2"></i>Identifikasi & Evaluasi</h6>
+                     <ul>
+                       <li>Mengenali gempa bumi dan dampaknya</li>
+                       <li>Pastikan struktur rumah aman</li>
+                       <li>Evaluasi dan renovasi bangunan</li>
+                       <li>Perhatikan tempat aman di kantor</li>
+                     </ul>
+                   </div>
+               </div>
+               <div class="col-12 mb-4">
+                 <div class="education-step">
+                   <h6><i class="fas fa-tools me-2"></i>Persiapan Peralatan</h6>
+                   <ul>
+                     <li>Belajar P3K dan pemadam kebakaran</li>
+                     <li>Siapkan emergency kit</li>
+                     <li>Dokumen penting</li>
+                     <li>Peralatan komunikasi</li>
+                     <li>Uang tunai darurat</li>
+                   </ul>
+                 </div>
+               </div>
+               <div class="col-12 mb-4">
+                 <div class="education-step">
+                   <h6><i class="fas fa-users me-2"></i>Persiapan Keluarga</h6>
+                   <ul>
+                     <li>Latihan evakuasi rutin</li>
+                     <li>Tentukan titik kumpul</li>
+                     <li>Pasang alat deteksi gempa</li>
+                   </ul>
+                 </div>
+               </div>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="education-card">
+        <div class="row">
+          <div class="col-md-3 text-center mb-3 mb-md-0">
+            <div class="education-illustration">
+              <i class="fas fa-shield-alt fa-5x text-warning"></i>
+            </div>
+          </div>
+          <div class="col-md-9">
+            <h5><span class="step-number"></span> Saat Gempa Bumi Terjadi</h5>
+            <p class="text-muted mb-4">Langkah-langkah yang harus dilakukan saat gempa bumi sedang terjadi:</p>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <div class="education-step">
+                  <h6><i class="fas fa-home me-2"></i>Di Dalam Bangunan</h6>
+                  <ul class="small">
+                    <li>Jangan panik, tetap tenang</li>
+                    <li>Lindungi kepala dengan tangan</li>
+                    <li>Berlindung di bawah meja kokoh</li>
+                    <li>Jauhi jendela dan cermin</li>
+                    <li>Tunggu getaran berhenti</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="education-step">
+                  <h6><i class="fas fa-tree me-2"></i>Di Luar Ruangan</h6>
+                  <ul class="small">
+                    <li>Jauhi bangunan dan pohon</li>
+                    <li>Cari tempat terbuka yang aman</li>
+                    <li>Lindungi kepala</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="education-step">
+                  <h6><i class="fas fa-car me-2"></i>Sedang Mengemudi</h6>
+                  <ul class="small">
+                    <li>Berhenti di tempat aman</li>
+                    <li>Jauhi jembatan dan jalan layang</li>
+                    <li>Tunggu getaran berhenti</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="education-step">
+                  <h6><i class="fas fa-water me-2"></i>Di Pantai</h6>
+                  <ul class="small">
+                    <li>Segera pindah ke tempat tinggi</li>
+                    <li>Jauhi pantai (potensi tsunami)</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="education-card">
+        <div class="row">
+          <div class="col-md-3 text-center mb-3 mb-md-0">
+            <div class="education-illustration">
+              <i class="fas fa-running fa-5x text-success"></i>
+            </div>
+          </div>
+          <div class="col-md-9">
+            <h5><span class="step-number"></span> Sesudah Gempa Bumi Berakhir</h5>
+            <p class="text-muted mb-4">Tindakan yang harus dilakukan setelah gempa bumi berakhir:</p>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <div class="education-step">
+                  <h6><i class="fas fa-user-check me-2"></i>Periksa Kondisi</h6>
+                  <ul class="small">
+                    <li>Periksa kondisi diri dan keluarga</li>
+                    <li>Berikan pertolongan pertama</li>
+                    <li>Hubungi bantuan jika diperlukan</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="education-step">
+                  <h6><i class="fas fa-door-open me-2"></i>Evakuasi Aman</h6>
+                  <ul class="small">
+                    <li>Keluar dari bangunan dengan tertib</li>
+                    <li>Hindari lift, gunakan tangga</li>
+                    <li>Berkumpul di titik aman</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="education-step">
+                  <h6><i class="fas fa-search me-2"></i>Periksa Lingkungan</h6>
+                  <ul class="small">
+                    <li>Periksa kebakaran</li>
+                    <li>Periksa kebocoran gas</li>
+                    <li>Periksa arus pendek</li>
+                    <li>Matikan listrik jika rusak</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="education-step">
+                  <h6><i class="fas fa-phone me-2"></i>Komunikasi</h6>
+                  <ul class="small">
+                    <li>Dengarkan informasi resmi</li>
+                    <li>Jangan menyebar hoax</li>
+                    <li>Hubungi keluarga</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    
+    <div id="gempa-tsunami-section" class="education-section" style="display: none;">
+      <div class="container">
+        <h2 class="section-title">
+          <i class="fas fa-wave-square"></i>
+          Apa Itu Gempa Bumi dan Tsunami
+        </h2>
+      
+      
+      <div class="education-card">
+        <div class="row">
+          <div class="col-md-3 text-center mb-3 mb-md-0">
+            <div class="education-illustration">
+              <img src="{{ url_for('static', filename='images/apa itu gempa.png') }}" alt="Gempa Bumi" class="img-fluid">
+            </div>
+          </div>
+          <div class="col-md-9">
+            <h5><span class="step-number"></span> Gempa Bumi</h5>
+            <p class="text-muted mb-4">Pelajari tentang gempa bumi dan bagaimana terjadinya:</p>
+            
+            <div class="education-step">
+              <h6><i class="fas fa-play-circle me-2"></i>Video Edukasi</h6>
+              <p>Simak video edukasi tentang gempa bumi untuk memahami lebih dalam:</p>
+              <a href="https://www.youtube.com/watch?v=1nXkJq5OZl0" target="_blank" class="btn btn-danger btn-sm">
+                <i class="fab fa-youtube me-2"></i>Tonton Video Gempa Bumi
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="education-card">
+        <div class="row">
+          <div class="col-md-3 text-center mb-3 mb-md-0">
+            <div class="education-illustration">
+              <img src="{{ url_for('static', filename='images/mitigasi gempa.png') }}" alt="Mitigasi Gempa Bumi" class="img-fluid">
+            </div>
+          </div>
+          <div class="col-md-9">
+            <h5><span class="step-number"></span> Mitigasi Menghadapi Gempa Bumi</h5>
+            <p class="text-muted mb-4">Pelajari cara mitigasi dan persiapan menghadapi gempa bumi:</p>
+            
+            <div class="education-step">
+              <h6><i class="fas fa-play-circle me-2"></i>Video Edukasi</h6>
+              <p>Simak video edukasi tentang mitigasi gempa bumi:</p>
+              <a href="https://www.youtube.com/watch?v=mEL6vm1bujc" target="_blank" class="btn btn-warning btn-sm">
+                <i class="fab fa-youtube me-2"></i>Tonton Video Mitigasi Gempa
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="education-card">
+        <div class="row">
+          <div class="col-md-3 text-center mb-3 mb-md-0">
+            <div class="education-illustration">
+              <img src="{{ url_for('static', filename='images/apa itu tsunami.png') }}" alt="Tsunami" class="img-fluid">
+            </div>
+          </div>
+          <div class="col-md-9">
+            <h5><span class="step-number"></span> Apa itu Tsunami</h5>
+            <p class="text-muted mb-4">Pelajari tentang tsunami dan bagaimana terjadinya:</p>
+            
+            <div class="education-step">
+              <h6><i class="fas fa-play-circle me-2"></i>Video Edukasi</h6>
+              <p>Simak video edukasi tentang tsunami:</p>
+              <a href="https://www.youtube.com/watch?v=6qWWysS53E4" target="_blank" class="btn btn-info btn-sm">
+                <i class="fab fa-youtube me-2"></i>Tonton Video Tsunami
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="education-card">
+        <div class="row">
+          <div class="col-md-3 text-center mb-3 mb-md-0">
+            <div class="education-illustration">
+              <img src="{{ url_for('static', filename='images/mitigasi tsunami.png') }}" alt="Mitigasi Tsunami" class="img-fluid">
+            </div>
+          </div>
+          <div class="col-md-9">
+            <h5><span class="step-number"></span> Mitigasi Menghadapi Tsunami</h5>
+            <p class="text-muted mb-4">Pelajari cara mitigasi dan persiapan menghadapi tsunami:</p>
+            
+            <div class="education-step">
+              <h6><i class="fas fa-play-circle me-2"></i>Video Edukasi</h6>
+              <p>Simak video edukasi tentang mitigasi tsunami:</p>
+              <a href="https://www.youtube.com/watch?v=YXpIW3GoGco" target="_blank" class="btn btn-success btn-sm">
+                <i class="fab fa-youtube me-2"></i>Tonton Video Mitigasi Tsunami
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    
+    <div id="skala-mmi-section" class="education-section" style="display: none;">
+      <div class="container">
+        <h2 class="section-title">
+          <i class="fas fa-chart-line"></i>
+          Skala MMI (Modified Mercalli Intensity)
+        </h2>
+      
+      <div class="education-card mmi-education">
+        <h5><i class="fas fa-info-circle me-2"></i>Apa itu Skala MMI?</h5>
+        <p>Skala Mercalli adalah satuan untuk mengukur kekuatan gempa bumi. Satuan ini diciptakan oleh seorang vulkanologis dari Italia yang bernama Giuseppe Mercalli pada tahun 1902. Skala Mercalli terbagi menjadi 12 pecahan berdasarkan informasi dari orang-orang yang selamat dari gempa tersebut dan juga dengan melihat serta membandingkan tingkat kerusakan akibat gempa bumi tersebut. Oleh itu skala Mercalli adalah sangat subjektif dan kurang tepat dibanding dengan perhitungan magnitudo gempa yang lain. Oleh karena itu, saat ini penggunaan Skala Richter lebih luas digunakan untuk untuk mengukur kekuatan gempa bumi. Tetapi skala Mercalli yang dimodifikasi, pada tahun 1931 oleh ahli seismologi Harry Wood dan Frank Neumann masih sering digunakan terutama apabila tidak terdapat peralatan seismometer yang dapat mengukur kekuatan gempa bumi di tempat kejadian.</p>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi1.webp') }}" alt="MMI I" class="img-fluid mb-3">
+            <h6>MMI I</h6>
+            <p>Tidak dirasakan</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi2.webp') }}" alt="MMI II" class="img-fluid mb-3">
+            <h6>MMI II</h6>
+            <p>Dirasakan oleh beberapa orang</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi3.webp') }}" alt="MMI III" class="img-fluid mb-3">
+            <h6>MMI III</h6>
+            <p>Dirasakan nyata dalam rumah</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi4.webp') }}" alt="MMI IV" class="img-fluid mb-3">
+            <h6>MMI IV</h6>
+            <p>Dirasakan oleh banyak orang dalam rumah</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi5.webp') }}" alt="MMI V" class="img-fluid mb-3">
+            <h6>MMI V</h6>
+            <p>Dirasakan oleh hampir semua orang</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi6.webp') }}" alt="MMI VI" class="img-fluid mb-3">
+            <h6>MMI VI</h6>
+            <p>Dirasakan oleh semua orang</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi7.webp') }}" alt="MMI VII" class="img-fluid mb-3">
+            <h6>MMI VII</h6>
+            <p>Semua orang keluar rumah</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi8.webp') }}" alt="MMI VIII" class="img-fluid mb-3">
+            <h6>MMI VIII</h6>
+            <p>Kerusakan ringan pada bangunan</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi9.webp') }}" alt="MMI IX" class="img-fluid mb-3">
+            <h6>MMI IX</h6>
+            <p>Kerusakan sedang pada bangunan</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi10.webp') }}" alt="MMI X" class="img-fluid mb-3">
+            <h6>MMI X</h6>
+            <p>Kerusakan berat pada bangunan</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi11.webp') }}" alt="MMI XI" class="img-fluid mb-3">
+            <h6>MMI XI</h6>
+            <p>Hampir semua bangunan runtuh</p>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3 mb-4">
+          <div class="mmi-scale-card">
+            <img src="{{ url_for('static', filename='images/mmi12.webp') }}" alt="MMI XII" class="img-fluid mb-3">
+            <h6>MMI XII</h6>
+            <p>Kerusakan total</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-info alert-custom">
+        <i class="fas fa-lightbulb me-2"></i>
+        <strong>Tips:</strong> Skala MMI membantu kita memahami seberapa besar dampak gempa bumi yang dirasakan di lokasi tertentu, terlepas dari magnitudo gempa.
+      </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-12 text-center">
+          <h5 class="mb-3">BMKG - Badan Meteorologi, Klimatologi, dan Geofisika</h5>
+          <div class="contact-info">
+            <div><a href="https://www.bmkg.go.id" target="_blank"><i class="fas fa-globe"></i> www.bmkg.go.id</a></div>
+          </div>
+          <hr class="my-3">
+          <div class="mb-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">
+              <i class="fas fa-sign-in-alt me-1"></i>
+              Masuk Admin/Petugas
+            </a>
+          </div>
+          <p class="mb-0">&copy; 2025 BMKG. Semua hak dilindungi.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    function updateTime() {
+      const now = new Date();
+      const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        timeZone: 'Asia/Jakarta'
+      };
+      document.getElementById('currentTime').textContent = now.toLocaleDateString('id-ID', options);
+    }
+    
+    setInterval(updateTime, 1000);
+    updateTime();
+    
+    function showTab(tabName) {
+      document.getElementById('antisipasi-section').style.display = 'none';
+      document.getElementById('gempa-tsunami-section').style.display = 'none';
+      document.getElementById('skala-mmi-section').style.display = 'none';
+      
+      document.querySelectorAll('.education-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      document.getElementById(tabName + '-section').style.display = 'block';
+      
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>

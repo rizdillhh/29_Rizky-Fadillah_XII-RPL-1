@@ -1,0 +1,1639 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda - BMKG Info</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+      min-height: 100vh;
+    }
+    .bmkg-header {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 1rem 0;
+    }
+    .bmkg-logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+    .bmkg-logo:hover {
+      transform: translateY(-2px);
+    }
+    .bmkg-logo i {
+      font-size: 2.5rem;
+      color: #ffd700;
+      transition: all 0.3s ease;
+    }
+    .bmkg-logo:hover i {
+      transform: scale(1.1);
+      color: #ffed4e;
+    }
+    .bmkg-text h4 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .bmkg-text h5 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 2px;
+    }
+    .current-time {
+      text-align: right;
+      font-size: 0.9rem;
+    }
+    .navbar-custom {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    .navbar-custom .nav-link {
+      color: #1976d2;
+      font-weight: 500;
+      padding: 0.75rem 1rem;
+      transition: all 0.3s ease;
+      position: relative;
+      text-align: center;
+      min-width: 120px;
+    }
+    .navbar-custom .nav-link:hover {
+      color: #1565c0;
+      background: rgba(25,118,210,0.1);
+      border-radius: 6px;
+    }
+    .navbar-custom .nav-link.active {
+      color: #1565c0;
+      background: rgba(25,118,210,0.15);
+      border-radius: 6px;
+    }
+    .navbar-brand {
+      color: #1976d2 !important;
+      font-weight: 600;
+      font-size: 1.25rem;
+    }
+    .navbar-brand:hover {
+      color: #1565c0 !important;
+    }
+    .navbar-toggler {
+      border: 1px solid #1976d2;
+      padding: 0.25rem 0.5rem;
+    }
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.2rem rgba(25,118,210,0.25);
+    }
+    .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2825, 118, 210, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+    @media (max-width: 991.98px) {
+      .navbar-custom {
+        background: rgba(255,255,255,0.98);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .navbar-nav {
+        margin-top: 1rem;
+      }
+      .navbar-nav .nav-link {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(25,118,210,0.1);
+      }
+      .navbar-nav .nav-link:last-child {
+        border-bottom: none;
+      }
+      .navbar-toggler {
+        display: block !important;
+        margin-left: auto;
+      }
+    }
+    @media (min-width: 992px) {
+      .navbar-toggler {
+        display: none !important;
+      }
+    }
+    .main-content {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+    }
+    .page-title {
+      background: rgb(244, 244, 244);
+      text-align: center;
+      padding: 3rem;
+      height: 320px;
+      margin-bottom: 0px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .page-title h1 {
+      color: #1976d2;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .page-title p {
+      color: #6c757d;
+      margin: 0;
+    }
+    .earthquake-section {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .section-title {
+      color: #1976d2;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      font-size: 2rem;
+    }
+    .section-title i {
+      margin-right: 0.75rem;
+      color: #ff6b35;
+      font-size: 1.8rem;
+    }
+    .earthquake-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .earthquake-magnitude {
+      background: #dc3545;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    .earthquake-time {
+      color: #6c757d;
+      font-size: 0.9rem;
+    }
+    .earthquake-location {
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+    .earthquake-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .detail-item {
+      background: white;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border-left: 3px solid #1976d2;
+    }
+    .detail-item.depth {
+      border-left-color: #28a745;
+    }
+    .detail-item.coordinates {
+      border-left-color: #ffc107;
+    }
+    .detail-label {
+      font-size: 0.8rem;
+      color: #6c757d;
+      margin-bottom: 0.25rem;
+    }
+    .detail-value {
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    .shakemap-container {
+      margin-top: 1rem;
+      text-align: center;
+    }
+    .shakemap-image {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .shakemap-image:hover {
+      transform: scale(1.02);
+    }
+    .felt-tag {
+      background: #ff6b35;
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-left: 0.5rem;
+    }
+    .magnitude-high {
+      background: #dc3545 !important;
+    }
+    .magnitude-medium {
+      background: #ffc107 !important;
+      color: #212529 !important;
+    }
+    .magnitude-low {
+      background: #28a745 !important;
+    }
+    .alert-custom {
+      border-radius: 12px;
+      border: none;
+    }
+    .footer {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 2rem 0;
+      margin-top: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #ffd700, #ffed4e, #ffd700);
+    }
+    .contact-info {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .contact-info i {
+      margin-right: 0.5rem;
+      transition: all 0.3s ease;
+    }
+    .contact-info a {
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .contact-info a:hover {
+      color: #ffd700;
+      text-decoration: underline;
+    }
+    .contact-info:hover i {
+      transform: scale(1.2);
+    }
+    .interactive-map {
+      height: 100%;
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 0;
+    }
+    .map-container {
+      position: relative;
+      margin-top: 20px;
+      background: white;
+      border-radius: 12px;
+      padding: 0;
+      margin-bottom: 1rem;
+      height: 500px;
+      overflow: hidden;
+    }
+    .map-info {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      z-index: 1000;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .map-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 1000;
+    }
+    .map-controls .btn {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #dee2e6;
+      color: #495057;
+      transition: all 0.3s ease;
+    }
+    .map-controls .btn:hover {
+      background: #007bff;
+      color: white;
+      border-color: #007bff;
+      transform: translateY(-1px);
+    }
+    .earthquake-marker {
+      background: #dc3545;
+      border: 3px solid white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: pulse 2s infinite;
+    }
+    .earthquake-magnitude-marker {
+      background: transparent;
+      border: none;
+    }
+    .magnitude-marker {
+      background: #dc3545;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 15px;
+      font-weight: bold;
+      font-size: 12px;
+      text-align: center;
+      border: 2px solid white;
+      min-width: 50px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .earthquake-details-horizontal {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    .detail-item-horizontal {
+      background: white;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border-left: 3px solid #1976d2;
+      flex: 1;
+      min-width: 150px;
+    }
+    .detail-item-horizontal.depth {
+      border-left-color: #28a745;
+    }
+    .detail-item-horizontal.coordinates {
+      border-left-color: #ffc107;
+    }
+    .detail-item-horizontal.mmi {
+      border-left-color: #17a2b8;
+    }
+    .detail-item-horizontal .mmi-scale {
+      margin-left: 0;
+      margin-bottom: 0.25rem;
+    }
+    .detail-item-horizontal .mmi-locations {
+      font-size: 0.7rem;
+      color: #6c757d;
+      margin-top: 0.25rem;
+      line-height: 1.2;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .mmi-scale {
+      background: #17a2b8;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 1rem;
+      display: inline-block;
+      margin-left: 0.5rem;
+    }
+    .mmi-scale.mmi-high {
+      background: #dc3545;
+    }
+    .mmi-scale.mmi-medium {
+      background: #ffc107;
+      color: #212529;
+    }
+    .mmi-scale.mmi-low {
+      background: #28a745;
+    }
+    .mmi-scale.mmi-unknown {
+      background: #6c757d;
+    }
+    .modal-xl {
+      max-width: 95vw;
+    }
+    #modalShakemapImage {
+      max-width: 100%;
+      max-height: 80vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+    }
+    .modal-header {
+      background: linear-gradient(135deg, #1976d2, #1565c0);
+      color: white;
+      border-bottom: none;
+    }
+    .modal-header .btn-close {
+      filter: invert(1);
+    }
+    .modal-footer {
+      border-top: 1px solid #dee2e6;
+      background: #f8f9fa;
+    }
+    .weather-tab {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      color: #495057;
+      padding: 0.5rem 1rem;
+      margin-right: 0.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .weather-tab.active {
+      background: #1976d2;
+      color: white;
+      border-color: #1976d2;
+    }
+    .weather-tab:hover {
+      background: #e9ecef;
+      text-decoration: none;
+      color: #495057;
+    }
+    .weather-tab.active:hover {
+      background: #1565c0;
+      color: white;
+    }
+    .warning-banner {
+      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+    }
+    .warning-icon {
+      background: #ffd700;
+      color: #ff6b35;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 1rem;
+      font-weight: bold;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .bmkg-logo {
+      background: linear-gradient(45deg, #00a8cc, #00d2d3);
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+    .bmkg-logo:hover {
+      transform: translateY(-2px);
+    }
+    .bmkg-logo i {
+      font-size: 1.8rem;
+      color: white;
+      transition: all 0.3s ease;
+    }
+    .bmkg-logo:hover i {
+      transform: rotate(10deg);
+    }
+    .bmkg-text h4 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .bmkg-text h5 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 0;
+      color: #ffd700;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+    .current-time {
+      font-size: 0.9rem;
+    }
+    .current-time .small {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+    .weather-cards-container {
+      position: relative;
+      overflow: hidden;
+    }
+    .weather-cards {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 0;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .weather-cards::-webkit-scrollbar {
+      display: none;
+    }
+    .weather-card {
+      min-width: 200px;
+      background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      border: 1px solid #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+    .weather-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgb(255, 255, 255), transparent);
+      transition: left 0.5s ease;
+    }
+    .weather-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgb(255, 255, 255);
+    }
+    .weather-card:hover::before {
+      left: 100%;
+    }
+    .weather-card h4 {
+      color: #1976d2;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .weather-card .time-info {
+      color: #6c757d;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .weather-card .weather-icon {
+      font-size: 2.5rem;
+      margin: 1rem 0;
+    }
+    .weather-card .temperature {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+    .weather-card .condition {
+      color: #6c757d;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .weather-card .details {
+      font-size: 0.8rem;
+      color: #6c757d;
+    }
+    .weather-tabs {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      transition: all 0.3s ease;
+    }
+    .weather-tabs h2 {
+      color: #1976d2;
+      font-weight: 700;
+      font-size: 2rem;
+      margin-bottom: 0;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .weather-tabs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 450px;
+    }
+    .weather-tabs-header h2 {
+      flex: 0 0 auto;
+      margin-bottom: 0;
+    }
+    .weather-tabs-header .d-flex {
+      flex: 1 1 auto;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+    
+    @media (max-width: 768px) {
+      .weather-tabs-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      .weather-tabs-header .d-flex {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .weather-tab {
+        font-size: 0.875rem;
+        padding: 0.5rem 0.75rem;
+        margin-right: 0.25rem;
+      }
+      .weather-tabs-header .d-flex a:last-child {
+        margin-left: auto;
+      }
+    }
+    @media (max-width: 576px) {
+      .weather-tabs-header .d-flex {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 0.25rem;
+      }
+      .weather-tab {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
+        margin-right: 0.2rem;
+        flex: 0 0 auto;
+      }
+      .weather-tabs-header .d-flex a:last-child {
+        margin-left: auto;
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .d-flex.gap-2 {
+        flex-direction: column;
+        gap: 0.75rem !important;
+      }
+      .btn {
+        width: 100%;
+        border-radius: 8px;
+        text-align: center;
+      }
+    }
+    @media (max-width: 576px) {
+      .btn {
+        font-size: 0.9rem;
+        padding: 0.6rem 1rem;
+      }
+    }
+    @media (max-width: 480px) {
+      .weather-tab {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.5rem;
+        margin-right: 0.15rem;
+      }
+      .weather-tabs-header .d-flex a:last-child {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.5rem;
+      }
+    }
+    .weather-cards-container {
+      position: relative;
+      overflow: hidden;
+    }
+    .weather-cards {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 0;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .weather-cards::-webkit-scrollbar {
+      display: none;
+    }
+    .weather-card {
+      min-width: 200px;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      border: 1px solid rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .weather-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s ease;
+    }
+    .weather-card:hover {
+      transform: translateY(-5px);
+    }
+    .weather-card:hover::before {
+      left: 100%;
+    }
+    .weather-card h4 {
+      color: #1976d2;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .weather-card .time-info {
+      color: #6c757d;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .weather-card .weather-icon {
+      font-size: 2.5rem;
+      margin: 1rem 0;
+    }
+    .weather-card .temperature {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+    .weather-card .condition {
+      color: #6c757d;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .weather-card .details {
+      font-size: 0.8rem;
+      color: #6c757d;
+    }
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, #1976d2, #42a5f5);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s ease;
+    }
+    .nav-arrow:hover {
+      transform: translateY(-50%) scale(1.1);
+    }
+    .nav-arrow i {
+      font-size: 1.2rem;
+    }
+    .nav-arrow.left {
+      left: 10px;
+    }
+    .nav-arrow.right {
+      right: 10px;
+    }
+    .warning-banner {
+      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .warning-banner:hover {
+      transform: translateY(-2px);
+    }
+    .warning-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    .warning-banner:hover::before {
+      left: 100%;
+    }
+    .earthquake-info {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 1.5rem;
+      border-left: 4px solid #007bff;
+    }
+    .info-item {
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+    }
+    .info-item:hover {
+      background: rgba(0,123,255,0.05);
+      border-radius: 4px;
+      padding-left: 0.5rem;
+    }
+    .info-item i {
+      width: 20px;
+      text-align: center;
+    }
+    .shakemap-container {
+      background: white;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .shakemap-container img {
+      transition: all 0.3s ease;
+    }
+    .shakemap-container img:hover {
+      transform: scale(1.05);
+    }
+    
+    .earthquake-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    .shakemap-section {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .shakemap-header {
+      margin-bottom: 1rem;
+    }
+    .shakemap-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+    .shakemap-timestamp {
+      font-size: 0.85rem;
+      color: #6c757d;
+      font-family: 'Courier New', monospace;
+    }
+    .shakemap-image-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .shakemap-image {
+      width: 100%;
+      height: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .shakemap-image:hover {
+      transform: scale(1.02);
+    }
+    .shakemap-placeholder {
+      text-align: center;
+      color: #6c757d;
+      padding: 2rem;
+    }
+    .shakemap-placeholder i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+    .earthquake-details {
+      padding: 2rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .earthquake-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+    .earthquake-timestamp {
+      font-size: 0.9rem;
+      color: #6c757d;
+      margin-bottom: 1rem;
+    }
+    .earthquake-felt-tag {
+      background: #ff6b35;
+      color: white;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+    .earthquake-felt-tag i {
+      margin-right: 0.3rem;
+    }
+    .earthquake-location {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 1.5rem;
+      line-height: 1.4;
+    }
+    .earthquake-data-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .data-card {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 1rem;
+      border-left: 4px solid #007bff;
+      transition: all 0.3s ease;
+    }
+    .data-card:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+    .magnitude-card {
+      border-left-color: #dc3545;
+    }
+    .depth-card {
+      border-left-color: #28a745;
+    }
+    .coordinates-card {
+      border-left-color: #ffc107;
+    }
+    .data-label {
+      font-size: 0.85rem;
+      color: #6c757d;
+      margin-bottom: 0.3rem;
+      font-weight: 500;
+    }
+    .data-label i {
+      margin-right: 0.5rem;
+      width: 16px;
+    }
+    .data-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #2c3e50;
+    }
+    .magnitude-value {
+      color: #dc3545;
+      font-size: 1.4rem;
+    }
+    .depth-value {
+      color: #28a745;
+    }
+    .coordinates-value {
+      color: #ffc107;
+      font-family: 'Courier New', monospace;
+    }
+    .bmkg-recommendation {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 6px;
+      padding: 0.8rem;
+      font-size: 0.9rem;
+      color: #856404;
+      margin-bottom: 1rem;
+    }
+    .view-all-link {
+      margin-top: auto;
+    }
+    .view-all-btn {
+      color: #007bff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    .view-all-btn:hover {
+      color: #0056b3;
+      text-decoration: none;
+    }
+    .view-all-btn i {
+      margin-left: 0.3rem;
+      transition: transform 0.3s ease;
+    }
+    .view-all-btn:hover i {
+      transform: translateX(3px);
+    }
+    
+    .modal-xl {
+      max-width: 95vw;
+    }
+    #modalShakemapImage {
+      max-width: 100%;
+      max-height: 80vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+    }
+    .modal-header {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      color: white;
+      border-bottom: none;
+    }
+    .modal-header .btn-close {
+      filter: invert(1);
+    }
+    .modal-footer {
+      border-top: 1px solid #dee2e6;
+      background: #f8f9fa;
+    }
+    
+    .shakemap-image-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border-radius: 8px;
+      padding: 0.5rem;
+      border: 1px solid #dee2e6;
+      min-height: 350px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bmkg-header">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="d-flex align-items-center">
+            <div class="bmkg-logo">
+              <i class="fas fa-cloud-sun"></i>
+            </div>
+            <div class="bmkg-text">
+              <a href="{{ url_for('public.home') }}" class="text-decoration-none text-white">
+                <h4 class="mb-1">BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA</h4>
+                <h5 class="mb-0">BMKG</h5>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="current-time text-end">
+            <div id="currentTime" class="fw-bold"></div>
+            <div class="small">STANDAR WAKTU INDONESIA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <div class="navbar-nav w-100 d-flex justify-content-center">
+          <a class="nav-link active" href="{{ url_for('public.home') }}">Beranda</a>
+          <a class="nav-link" href="{{ url_for('public.cuaca') }}">Cuaca</a>
+          <a class="nav-link" href="{{ url_for('public.gempa') }}">Gempa Bumi</a>
+          <a class="nav-link" href="{{ url_for('public.edukasi') }}">Edukasi</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div class="main-content">
+    <div class="page-title">
+      <h1><i class="fas fa-home me-2"></i>Beranda BMKG</h1>
+      <p>Informasi cuaca dan gempa terkini dari Badan Meteorologi, Klimatologi, dan Geofisika Republik Indonesia</p>
+    </div>
+    <div class="container">
+    <div class="weather-tabs">
+      <div class="weather-tabs-header">
+        <h2>Cuaca Saat Ini</h2>
+        <div class="d-flex align-items-center">
+          <a href="javascript:void(0)" class="weather-tab active" onclick="showWeatherTab(event, 'current')">Saat ini</a>
+          <a href="javascript:void(0)" class="weather-tab" onclick="showWeatherTab(event, 'today')">Hari ini</a>
+          <a href="javascript:void(0)" class="weather-tab" onclick="showWeatherTab(event, 'tomorrow')">Besok</a>
+          <a href="javascript:void(0)" class="weather-tab" onclick="showWeatherTab(event, 'day_after_tomorrow')">Lusa</a>
+          <a href="{{ url_for('public.cuaca') }}" class="ms-auto text-decoration-none">
+            Lihat Semuanya <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+     <div class="weather-cards-container">
+       <button class="nav-arrow left" onclick="scrollWeatherCards('left')">
+         <i class="fas fa-chevron-left"></i>
+       </button>
+       <div class="weather-cards" id="weatherCards">
+         {% if cities_weather and cities_weather|length > 0 %}
+           {% for city in cities_weather %}
+           <div class="weather-card" data-city="{{ city.name }}">
+             <h4>{{ city.name }}</h4>
+             <div class="time-info">
+               <i class="fas fa-clock me-1"></i>
+               {{ city.time }} {{ city.timezone }}
+             </div>
+             <div class="weather-data" id="current-{{ city.name }}">
+             <div class="weather-icon">
+                 {% if city.current.icon == 'sun' %}
+                 <i class="fas fa-sun text-warning"></i>
+                 {% elif city.current.icon == 'rain' %}
+                 <i class="fas fa-cloud-rain text-info"></i>
+                 {% elif city.current.icon == 'cloud' %}
+                 <i class="fas fa-cloud text-secondary"></i>
+                 {% elif city.current.icon == 'clouds' %}
+                 <i class="fas fa-clouds text-muted"></i>
+               {% else %}
+                 <i class="fas fa-sun text-warning"></i>
+               {% endif %}
+             </div>
+               <div class="temperature">{{ city.current.temp }}°C</div>
+               <div class="condition">{{ city.current.condition }}</div>
+             <div class="details">
+                 <div><i class="fas fa-tint me-1"></i> {{ city.current.humidity }}%</div>
+                 <div><i class="fas fa-wind me-1"></i> {{ city.current.wind_speed }} km/h</div>
+                 <div><i class="fas fa-compass me-1"></i> {{ city.current.wind_direction }}</div>
+               </div>
+             </div>
+             <div class="weather-data" id="today-{{ city.name }}" style="display: none;">
+               <div class="weather-icon">
+                 {% if city.today.icon == 'sun' %}
+                   <i class="fas fa-sun text-warning"></i>
+                 {% elif city.today.icon == 'rain' %}
+                   <i class="fas fa-cloud-rain text-info"></i>
+                 {% elif city.today.icon == 'cloud' %}
+                   <i class="fas fa-cloud text-secondary"></i>
+                 {% elif city.today.icon == 'clouds' %}
+                   <i class="fas fa-clouds text-muted"></i>
+                 {% else %}
+                   <i class="fas fa-sun text-warning"></i>
+                 {% endif %}
+               </div>
+               <div class="temperature">{{ city.today.temp }}°C</div>
+               <div class="condition">{{ city.today.condition }}</div>
+               <div class="details">
+                 <div><i class="fas fa-tint me-1"></i> {{ city.today.humidity }}%</div>
+                 <div><i class="fas fa-wind me-1"></i> {{ city.today.wind_speed }} km/h</div>
+                 <div><i class="fas fa-compass me-1"></i> {{ city.today.wind_direction }}</div>
+               </div>
+             </div>
+             <div class="weather-data" id="tomorrow-{{ city.name }}" style="display: none;">
+               <div class="weather-icon">
+                 {% if city.tomorrow.icon == 'sun' %}
+                   <i class="fas fa-sun text-warning"></i>
+                 {% elif city.tomorrow.icon == 'rain' %}
+                   <i class="fas fa-cloud-rain text-info"></i>
+                 {% elif city.tomorrow.icon == 'cloud' %}
+                   <i class="fas fa-cloud text-secondary"></i>
+                 {% elif city.tomorrow.icon == 'clouds' %}
+                   <i class="fas fa-clouds text-muted"></i>
+                 {% else %}
+                   <i class="fas fa-sun text-warning"></i>
+                 {% endif %}
+               </div>
+               <div class="temperature">{{ city.tomorrow.temp }}°C</div>
+               <div class="condition">{{ city.tomorrow.condition }}</div>
+               <div class="details">
+                 <div><i class="fas fa-tint me-1"></i> {{ city.tomorrow.humidity }}%</div>
+                 <div><i class="fas fa-wind me-1"></i> {{ city.tomorrow.wind_speed }} km/h</div>
+                 <div><i class="fas fa-compass me-1"></i> {{ city.tomorrow.wind_direction }}</div>
+               </div>
+             </div>
+             <div class="weather-data" id="day_after_tomorrow-{{ city.name }}" style="display: none;">
+               <div class="weather-icon">
+                 {% if city.day_after_tomorrow.icon == 'sun' %}
+                   <i class="fas fa-sun text-warning"></i>
+                 {% elif city.day_after_tomorrow.icon == 'rain' %}
+                   <i class="fas fa-cloud-rain text-info"></i>
+                 {% elif city.day_after_tomorrow.icon == 'cloud' %}
+                   <i class="fas fa-cloud text-secondary"></i>
+                 {% elif city.day_after_tomorrow.icon == 'clouds' %}
+                   <i class="fas fa-clouds text-muted"></i>
+                 {% else %}
+                   <i class="fas fa-sun text-warning"></i>
+                 {% endif %}
+               </div>
+               <div class="temperature">{{ city.day_after_tomorrow.temp }}°C</div>
+               <div class="condition">{{ city.day_after_tomorrow.condition }}</div>
+               <div class="details">
+                 <div><i class="fas fa-tint me-1"></i> {{ city.day_after_tomorrow.humidity }}%</div>
+                 <div><i class="fas fa-wind me-1"></i> {{ city.day_after_tomorrow.wind_speed }} km/h</div>
+                 <div><i class="fas fa-compass me-1"></i> {{ city.day_after_tomorrow.wind_direction }}</div>
+               </div>
+             </div>
+           </div>
+           {% endfor %}
+         {% else %}
+           <div class="weather-card">
+             <h4>Data Tidak Tersedia</h4>
+             <div class="time-info">
+               <i class="fas fa-clock me-1"></i>
+               -
+             </div>
+             <div class="weather-icon">
+               <i class="fas fa-exclamation-triangle text-warning"></i>
+             </div>
+             <div class="temperature">-</div>
+             <div class="condition">Tidak dapat memuat data cuaca</div>
+             <div class="details">
+               <div><i class="fas fa-tint me-1"></i> -</div>
+               <div><i class="fas fa-wind me-1"></i> -</div>
+               <div><i class="fas fa-compass me-1"></i> -</div>
+             </div>
+           </div>
+         {% endif %}
+       </div>
+       <button class="nav-arrow right" onclick="scrollWeatherCards('right')">
+         <i class="fas fa-chevron-right"></i>
+       </button>
+     </div>
+    </div>
+    <div class="container">
+    <div class="earthquake-section">
+      <h2 class="section-title">
+        Gempa Terbaru
+      </h2>
+       {% if quakes and quakes.get('error') %}
+         <div class="alert alert-warning alert-custom">
+           <i class="fas fa-exclamation-triangle me-2"></i>
+           <strong>Error:</strong> {{ quakes.get('error') }}
+         </div>
+       {% elif quakes and not quakes.get('error') %}
+         <div class="earthquake-header">
+          <div class="earthquake-magnitude {{ get_magnitude_class(quakes.get('magnitude', '')) }}">
+            M {{ quakes.get('magnitude') if quakes.get('magnitude') else 'N/A' }}
+           </div>
+           <div class="earthquake-time">
+             {{ quakes.get('tanggal', 'N/A') }}, {{ quakes.get('jam', 'N/A') }}
+           </div>
+         </div>
+         <div class="earthquake-location">
+          {{ quakes.get('wilayah', 'N/A') }}
+          {% if quakes.get('dirasakan') and quakes.get('dirasakan') != "N/A" %}
+             <span class="felt-tag">DIRASAKAN</span>
+           {% endif %}
+         </div>
+         <div class="earthquake-details-horizontal">
+           <div class="detail-item-horizontal depth">
+             <div class="detail-label">Kedalaman</div>
+            <div class="detail-value">{{ quakes.get('kedalaman', 'N/A') }}</div>
+          </div>
+          <div class="detail-item-horizontal coordinates">
+            <div class="detail-label">Koordinat</div>
+            <div class="detail-value">{{ quakes.get('lintang', 'N/A') }}, {{ quakes.get('bujur', 'N/A') }}</div>
+           </div>
+           <div class="detail-item-horizontal mmi">
+             <div class="detail-label">Skala MMI</div>
+             <div class="detail-value">
+               {% set dirasakan = quakes.get('dirasakan') %}
+               {% if dirasakan and dirasakan != "N/A" and dirasakan is string and dirasakan.strip() %}
+                 <span class="mmi-scale mmi-felt">
+                   {{ dirasakan }}
+                 </span>
+               {% else %}
+                 N/A
+               {% endif %}
+             </div>
+           </div>
+           <div class="detail-item-horizontal">
+             <div class="detail-label">Potensi Tsunami</div>
+            <div class="detail-value">{{ quakes.get('potensi', 'N/A') }}</div>
+          </div>
+        </div>
+        {% if quakes.get('shakemap') and quakes.get('shakemap') != "N/A" %}
+         <div class="map-container">
+           <div class="map-controls">
+             <button class="btn btn-sm btn-outline-primary" onclick="centerMapOnEarthquake()" title="Pusatkan ke lokasi gempa">
+               <i class="fas fa-crosshairs me-1"></i>Pusatkan Lokasi
+             </button>
+           </div>
+           <div id="homeEarthquakeMap" class="interactive-map"></div>
+         </div>
+         {% endif %}
+         <div class="mt-3 d-flex gap-2">
+           <a href="{{ url_for('public.gempa') }}" class="btn btn-primary">
+             <i class="fas fa-seismic me-2"></i>Lihat Semua Gempa
+           </a>
+          {% if quakes.get('shakemap') and quakes.get('shakemap') != "N/A" %}
+          <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#shakemapModal" onclick="openShakemapModal('https://data.bmkg.go.id/DataMKG/TEWS/{{ quakes.get('shakemap', '') }}')">
+             <i class="fas fa-map-marked-alt me-2"></i>Lihat Detail 
+           </button>
+           {% endif %}
+         </div>
+       {% else %}
+         <div class="alert alert-info">
+           <i class="fas fa-info-circle me-2"></i>
+           Data gempa tidak tersedia saat ini.
+         </div>
+       {% endif %}
+    </div>
+    </div>
+    <div class="container">
+    <div class="row mt-4 justify-content-center">
+      <div class="col-md-5 col-lg-4 mb-3">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <i class="fas fa-search fa-2x text-info mb-3"></i>
+            <h5>Pencarian Lokasi</h5>
+            <p class="text-muted">Cari informasi cuaca untuk kota atau daerah tertentu.</p>
+            <a href="{{ url_for('public.cuaca') }}" class="btn btn-outline-info">
+              <i class="fas fa-search me-1"></i>Cari Cuaca
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-5 col-lg-4 mb-3">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <i class="fas fa-shield-alt fa-2x text-warning mb-3"></i>
+            <h5>Informasi Keselamatan</h5>
+            <p class="text-muted">Dapatkan edukasi cuaca dan gempa untuk keselamatan.</p>
+            <button class="btn btn-outline-warning">
+              <i class="fas fa-bell me-1"></i>Edukasi
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-12 text-center">
+          <h5 class="mb-3">BMKG - Badan Meteorologi, Klimatologi, dan Geofisika</h5>
+          <div class="contact-info">
+            <div><a href="https://www.bmkg.go.id" target="_blank"> <i class="fas fa-globe"></i> www.bmkg.go.id</a></div>
+          </div>
+          <hr class="my-3">
+          <div class="mb-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">
+              <i class="fas fa-sign-in-alt me-1"></i>
+              Masuk Admin/Petugas
+            </a>
+          </div>
+          <p class="mb-0">&copy; 2025 BMKG. Semua hak dilindungi.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <div class="modal fade" id="shakemapModal" tabindex="-1" aria-labelledby="shakemapModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="shakemapModalLabel">
+            <i class="fas fa-map-marked-alt me-2"></i>
+            BMKG Shakemap - Detail Gempa
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="modalShakemapImage" src="" alt="Shakemap Detail" class="img-fluid rounded shadow">
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/geolocate.js') }}"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    function updateTime() {
+      const now = new Date();
+      const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        timeZone: 'Asia/Jakarta'
+      };
+      document.getElementById('currentTime').textContent = now.toLocaleDateString('id-ID', options);
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+    function initHomeEarthquakeMap() {
+      const mapElement = document.getElementById('homeEarthquakeMap');
+      if (!mapElement) return;
+      const lintang = {{ parse_coordinates(quakes.get('lintang', ''), quakes.get('bujur', ''))[0] if quakes and quakes.get('lintang') and quakes.get('bujur') else 'null' }};
+      const bujur = {{ parse_coordinates(quakes.get('lintang', ''), quakes.get('bujur', ''))[1] if quakes and quakes.get('lintang') and quakes.get('bujur') else 'null' }};
+      const magnitude = {{ quakes.get('magnitude') if quakes and quakes.get('magnitude') else 'null' }};
+      const wilayah = "{{ quakes.get('wilayah', 'N/A') if quakes else 'N/A' }}";
+      const tanggal = "{{ quakes.get('tanggal', 'N/A') if quakes else 'N/A' }}";
+      const jam = "{{ quakes.get('jam', 'N/A') if quakes else 'N/A' }}";
+      const kedalaman = "{{ quakes.get('kedalaman', 'N/A') if quakes else 'N/A' }}";
+      const mapCenter = lintang && bujur ? [lintang, bujur] : [-2.0, 118.0];
+      const zoomLevel = magnitude ? (magnitude >= 7.0 ? 8 : magnitude >= 5.0 ? 7 : 6) : 6;
+      window.homeEarthquakeMap = L.map('homeEarthquakeMap').setView(mapCenter, zoomLevel);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: 'Â© OpenStreetMap contributors',
+        maxZoom: 18
+      }).addTo(window.homeEarthquakeMap);
+      window.homeEarthquakeCoordinates = lintang && bujur ? [lintang, bujur] : null;
+      window.homeEarthquakeZoomLevel = zoomLevel;
+      if (lintang && bujur) {
+        const magnitudeText = magnitude ? `M ${magnitude}` : 'M N/A';
+        const earthquakeIcon = L.divIcon({
+          className: 'earthquake-magnitude-marker',
+          html: `<div class="magnitude-marker">${magnitudeText}</div>`,
+          iconSize: [60, 30],
+          iconAnchor: [30, 15]
+        });
+        const marker = L.marker([lintang, bujur], { icon: earthquakeIcon }).addTo(window.homeEarthquakeMap);
+        const popupContent = `
+          <div style="min-width: 200px;">
+            <h6 style="color: #dc3545; margin-bottom: 0.5rem;">
+              <i class="fas fa-seismic me-1"></i>Gempa Terbaru
+            </h6>
+            <p style="margin: 0.25rem 0;"><strong>Magnitudo:</strong> M ${magnitude || 'N/A'}</p>
+            <p style="margin: 0.25rem 0;"><strong>Lokasi:</strong> ${wilayah}</p>
+            <p style="margin: 0.25rem 0;"><strong>Waktu:</strong> ${tanggal}, ${jam}</p>
+            <p style="margin: 0.25rem 0;"><strong>Kedalaman:</strong> ${kedalaman}</p>
+            <p style="margin: 0.25rem 0;"><strong>Koordinat:</strong> ${lintang.toFixed(2)}Â°, ${bujur.toFixed(2)}Â°</p>
+          </div>
+        `;
+        marker.bindPopup(popupContent);
+      }
+      L.control.scale().addTo(window.homeEarthquakeMap);
+    }
+    function centerMapOnEarthquake() {
+      if (window.homeEarthquakeMap && window.homeEarthquakeCoordinates) {
+        window.homeEarthquakeMap.setView(window.homeEarthquakeCoordinates, window.homeEarthquakeZoomLevel);
+        const button = event.target.closest('button');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Memusatkan...';
+        button.disabled = true;
+        setTimeout(() => {
+          button.innerHTML = originalText;
+          button.disabled = false;
+        }, 1000);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      initHomeEarthquakeMap();
+    });
+    function openShakemapModal(imageUrl) {
+      const modalImage = document.getElementById('modalShakemapImage');
+      const downloadBtn = document.getElementById('downloadShakemapBtn');
+      modalImage.src = imageUrl;
+      downloadBtn.href = imageUrl;
+      downloadBtn.download = 'shakemap.jpg';
+      downloadBtn.onclick = function(e) {
+        fetch(imageUrl)
+          .then(response => response.blob())
+          .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'shakemap.jpg';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+          })
+          .catch(error => {
+            console.error('Download failed:', error);
+            window.open(imageUrl, '_blank');
+          });
+      };
+    }
+     function scrollWeatherCards(direction) {
+       console.log('scrollWeatherCards called with direction:', direction);
+       const container = document.getElementById('weatherCards');
+       console.log('Container found:', container);
+       if (!container) {
+         console.error('Weather cards container not found!');
+         return;
+       }
+       const scrollAmount = 220;
+       console.log('Current scrollLeft:', container.scrollLeft);
+       console.log('ScrollWidth:', container.scrollWidth);
+       console.log('ClientWidth:', container.clientWidth);
+       if (direction === 'left') {
+         container.scrollLeft -= scrollAmount;
+         console.log('Scrolled left to:', container.scrollLeft);
+       } else if (direction === 'right') {
+         container.scrollLeft += scrollAmount;
+         console.log('Scrolled right to:', container.scrollLeft);
+       }
+     }
+     function showWeatherTab(event, tabType) {
+       // Prevent default anchor behavior and page scroll
+       if (event) {
+         event.preventDefault();
+       }
+       
+       document.querySelectorAll('.weather-tab').forEach(tab => {
+         tab.classList.remove('active');
+       });
+       
+       if (event && event.target) {
+         event.target.classList.add('active');
+       }
+       
+       const weatherCards = document.querySelectorAll('.weather-card[data-city]');
+       weatherCards.forEach(card => {
+         const cityName = card.getAttribute('data-city');
+         const currentData = document.getElementById(`current-${cityName}`);
+         const todayData = document.getElementById(`today-${cityName}`);
+         const tomorrowData = document.getElementById(`tomorrow-${cityName}`);
+         const dayAfterTomorrowData = document.getElementById(`day_after_tomorrow-${cityName}`);
+         if (currentData) currentData.style.display = 'none';
+         if (todayData) todayData.style.display = 'none';
+         if (tomorrowData) tomorrowData.style.display = 'none';
+         if (dayAfterTomorrowData) dayAfterTomorrowData.style.display = 'none';
+         if (tabType === 'current' && currentData) {
+           currentData.style.display = 'block';
+         } else if (tabType === 'today' && todayData) {
+           todayData.style.display = 'block';
+         } else if (tabType === 'tomorrow' && tomorrowData) {
+           tomorrowData.style.display = 'block';
+         } else if (tabType === 'day_after_tomorrow' && dayAfterTomorrowData) {
+           dayAfterTomorrowData.style.display = 'block';
+         }
+       });
+     }
+     let autoScrollInterval;
+     function startAutoScroll() {
+       autoScrollInterval = setInterval(() => {
+         const container = document.getElementById('weatherCards');
+         const maxScroll = container.scrollWidth - container.clientWidth;
+         if (container.scrollLeft >= maxScroll - 50) {
+           container.scrollLeft = 0;
+         } else {
+           container.scrollLeft += 200;
+         }
+       }, 4000);
+     }
+     function stopAutoScroll() {
+       clearInterval(autoScrollInterval);
+     }
+     document.addEventListener('DOMContentLoaded', function() {
+       startAutoScroll();
+       const weatherContainer = document.querySelector('.weather-cards-container');
+       weatherContainer.addEventListener('mouseenter', stopAutoScroll);
+       weatherContainer.addEventListener('mouseleave', startAutoScroll);
+       initHomeEarthquakeMap();
+       updateTime();
+       setInterval(updateTime, 1000);
+     });
+    function openShakemapModal(imageUrl) {
+      const modalImage = document.getElementById('modalShakemapImage');
+      const downloadBtn = document.getElementById('downloadShakemapBtn');
+      modalImage.src = imageUrl;
+      downloadBtn.href = imageUrl;
+      downloadBtn.download = 'shakemap.jpg';
+      downloadBtn.onclick = function(e) {
+        fetch(imageUrl)
+          .then(response => response.blob())
+          .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'shakemap.jpg';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+          })
+          .catch(error => {
+            console.error('Download failed:', error);
+            window.open(imageUrl, '_blank');
+          });
+      };
+    }
+  </script>
+</body>
+</html>
