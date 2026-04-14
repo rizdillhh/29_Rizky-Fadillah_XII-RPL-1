@@ -36,17 +36,25 @@
       transform: scale(1.1);
       color: #ffed4e;
     }
+    .bmkg-logo img {
+      width: 55px;
+      height: 55px;
+      object-fit: contain;
+      transition: all 0.3s ease;
+    }
     .bmkg-text h4 {
-      font-size: 1.1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+    
+    .bmkg-text h5 {
+      font-size: 0.8rem;
       font-weight: 600;
       margin: 0;
-      line-height: 1.2;
-    }
-    .bmkg-text h5 {
-      font-size: 1.8rem;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: 2px;
+      letter-spacing: 0.5px;
     }
     .current-time {
       text-align: right;
@@ -97,7 +105,6 @@
     @media (max-width: 991.98px) {
       .navbar-custom {
         background: rgba(255,255,255,0.98);
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       }
       .navbar-nav {
         margin-top: 1rem;
@@ -255,10 +262,31 @@
     .footer {
       background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
       color: white;
-      padding: 2rem 0;
-      margin-top: 3rem;
+      padding: 3rem 0;
+      margin-top: auto;
       position: relative;
       overflow: hidden;
+    }
+    .footer-logo {
+      max-width: 120px;
+      height: auto;
+    }
+    .footer-links {
+      line-height: 1.8;
+    }
+    .footer-links p {
+      margin-bottom: 0.5rem;
+    }
+    .footer-link {
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-link:hover {
+      color: #ffd700;
+      transform: translateY(-2px);
     }
     .footer::before {
       content: '';
@@ -267,7 +295,6 @@
       left: 0;
       right: 0;
       height: 4px;
-      background: linear-gradient(90deg, #ffd700, #ffed4e, #ffd700);
     }
     .contact-info {
       display: flex;
@@ -499,42 +526,6 @@
       0% { transform: scale(1); }
       50% { transform: scale(1.05); }
       100% { transform: scale(1); }
-    }
-    .bmkg-logo {
-      background: linear-gradient(45deg, #00a8cc, #00d2d3);
-      width: 60px;
-      height: 60px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-right: 15px;
-      transition: all 0.3s ease;
-      flex-shrink: 0;
-    }
-    .bmkg-logo:hover {
-      transform: translateY(-2px);
-    }
-    .bmkg-logo i {
-      font-size: 1.8rem;
-      color: white;
-      transition: all 0.3s ease;
-    }
-    .bmkg-logo:hover i {
-      transform: rotate(10deg);
-    }
-    .bmkg-text h4 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      line-height: 1.2;
-      margin: 0;
-    }
-    .bmkg-text h5 {
-      font-size: 1.4rem;
-      font-weight: 800;
-      margin: 0;
-      color: #ffd700;
-      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
     }
     .current-time {
       font-size: 0.9rem;
@@ -1097,12 +1088,12 @@
         <div class="col-md-8">
           <div class="d-flex align-items-center">
             <div class="bmkg-logo">
-              <i class="fas fa-cloud-sun"></i>
+              <img src="{{ url_for('static', filename='images/logo-bmkg.png') }}" alt="BMKG Logo" class="img-fluid">
             </div>
             <div class="bmkg-text">
               <a href="{{ url_for('public.home') }}" class="text-decoration-none text-white">
-                <h4 class="mb-1">BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA</h4>
-                <h5 class="mb-0">BMKG</h5>
+                <h4 class="mb-1">BADAN METEOROLOGI,</h4>
+                <h5 class="mb-0">KLIMATOLOGI, DAN GEOFISIKA</h5>
               </a>
             </div>
           </div>
@@ -1127,16 +1118,40 @@
           <a class="nav-link" href="{{ url_for('public.cuaca') }}">Cuaca</a>
           <a class="nav-link" href="{{ url_for('public.gempa') }}">Gempa Bumi</a>
           <a class="nav-link" href="{{ url_for('public.edukasi') }}">Edukasi</a>
+          <a class="nav-link" href="{{ url_for('public.weather_warning') }}">Peringatan Cuaca</a>
         </div>
       </div>
     </div>
   </nav>
   <div class="main-content">
     <div class="page-title">
-      <h1><i class="fas fa-home me-2"></i>Beranda BMKG</h1>
+      <h1>Beranda BMKG</h1>
       <p>Informasi cuaca dan gempa terkini dari Badan Meteorologi, Klimatologi, dan Geofisika Republik Indonesia</p>
     </div>
     <div class="container">
+    <!-- Notifikasi Gempa Terbaru (muncul di atas weather-tabs) -->
+    <div id="latestEarthquakeNotice" class="alert alert-warning alert-custom d-none" role="alert">
+      <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+        <div class="d-flex align-items-start gap-3">
+          <div style="font-size:1.25rem; line-height:1;">
+            <i class="fas fa-bell"></i>
+          </div>
+          <div>
+            <div class="fw-bold">Notifikasi Gempa Terbaru</div>
+            <div id="latestEarthquakeNoticeText" class="small"></div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 ms-auto">
+          <a href="{{ url_for('public.gempa') }}" class="btn btn-sm btn-outline-dark">
+            <i class="fas fa-seismic me-1"></i>Lihat Halaman Gempa
+          </a>
+          <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#latestEarthquakeModal">
+            <i class="fas fa-eye me-1"></i>Lihat Detail
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="weather-tabs">
       <div class="weather-tabs-header">
         <h2>Cuaca Saat Ini</h2>
@@ -1331,6 +1346,16 @@
             <div class="detail-value">{{ quakes.get('potensi', 'N/A') }}</div>
           </div>
         </div>
+        <div id="homeEarthquakeData"
+             data-lintang="{% if quakes and quakes.get('lintang') and quakes.get('bujur') %}{{ parse_coordinates(quakes.get('lintang', ''), quakes.get('bujur', ''))[0] }}{% endif %}"
+             data-bujur="{% if quakes and quakes.get('lintang') and quakes.get('bujur') %}{{ parse_coordinates(quakes.get('lintang', ''), quakes.get('bujur', ''))[1] }}{% endif %}"
+             data-magnitude="{% if quakes and quakes.get('magnitude') %}{{ quakes.get('magnitude') }}{% endif %}"
+             data-wilayah="{% if quakes %}{{ quakes.get('wilayah', 'N/A')|e }}{% endif %}"
+             data-tanggal="{% if quakes %}{{ quakes.get('tanggal', 'N/A')|e }}{% endif %}"
+             data-jam="{% if quakes %}{{ quakes.get('jam', 'N/A')|e }}{% endif %}"
+             data-kedalaman="{% if quakes %}{{ quakes.get('kedalaman', 'N/A')|e }}{% endif %}"
+             style="display:none;"></div>
+
         {% if quakes.get('shakemap') and quakes.get('shakemap') != "N/A" %}
          <div class="map-container">
            <div class="map-controls">
@@ -1345,8 +1370,10 @@
            <a href="{{ url_for('public.gempa') }}" class="btn btn-primary">
              <i class="fas fa-seismic me-2"></i>Lihat Semua Gempa
            </a>
-          {% if quakes.get('shakemap') and quakes.get('shakemap') != "N/A" %}
-          <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#shakemapModal" onclick="openShakemapModal('https://data.bmkg.go.id/DataMKG/TEWS/{{ quakes.get('shakemap', '') }}')">
+         {% if quakes.get('shakemap') and quakes.get('shakemap') != "N/A" %}
+          <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#shakemapModal"
+                  onclick="openShakemapModal('https://data.bmkg.go.id/DataMKG/TEWS/' + this.getAttribute('data-shakemap'))"
+                  data-shakemap="{{ quakes.get('shakemap', '')|e }}">
              <i class="fas fa-map-marked-alt me-2"></i>Lihat Detail 
            </button>
            {% endif %}
@@ -1391,25 +1418,57 @@
   <footer class="footer">
     <div class="container">
       <div class="row">
-        <div class="col-12 text-center">
-          <h5 class="mb-3">BMKG - Badan Meteorologi, Klimatologi, dan Geofisika</h5>
-          <div class="contact-info">
-            <div><a href="https://www.bmkg.go.id" target="_blank"> <i class="fas fa-globe"></i> www.bmkg.go.id</a></div>
+        <!-- Logo BMKG -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0 text-center text-md-start">
+          <img src="/static/images/logo-bmkg.png" alt="BMKG Logo" class="footer-logo mb-3">
+        </div>
+        
+        <!-- Kontak Kami -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0">
+          <h6 class="text-uppercase mb-3">Kontak Kami</h6>
+          <div class="footer-links">
+            <p><i class="fas fa-map-marker-alt me-2"></i>Jl. Angkasa 1 No.2, RT.1/RW.10, Gn. Sahari Sel., Kec. Kemayoran, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10610</p>
           </div>
-          <hr class="my-3">
+        </div>
+        
+        <!-- Dukungan -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0">
+          <h6 class="text-uppercase mb-3">Dukungan</h6>
+          <div class="footer-links">
+            <p><a href="{{ url_for('public.cuaca') }}" class="footer-link"><i class="fas fa-cloud-sun me-2"></i>Informasi Cuaca</a></p>
+            <p><a href="{{ url_for('public.weather_warning') }}" class="footer-link"><i class="fas fa-exclamation-triangle me-2"></i>Peringatan Dini Cuaca</a></p>
+            <p><a href="{{ url_for('public.gempa') }}" class="footer-link"><i class="fas fa-house-damage me-2"></i>Gempa Bumi Terkini</a></p>
+          </div>
+        </div>
+        
+        <!-- Media Sosial -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0">
+          <h6 class="text-uppercase mb-3">Media Sosial</h6>
+          <div class="footer-links">
+            <p><a href="https://www.youtube.com/@InfoBMKGIndonesia" target="_blank" class="footer-link"><i class="fab fa-youtube me-2"></i>YouTube</a></p>
+            <p><a href="https://www.instagram.com/infobmkg/" target="_blank" class="footer-link"><i class="fab fa-instagram me-2"></i>Instagram</a></p>
+            <p><a href="https://www.whatsapp.com/channel/0029Va7gIOyBKfi4aw2cYy24" target="_blank" class="footer-link"><i class="fab fa-whatsapp me-2"></i>WhatsApp</a></p>
+          </div>
+        </div>
+      </div>
+      
+      <hr class="my-4 border-light">
+      
+      <div class="row">
+        <div class="col-12 text-center">
           <div class="mb-3">
             <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">
               <i class="fas fa-sign-in-alt me-1"></i>
               Masuk Admin/Petugas
             </a>
           </div>
-          <p class="mb-0">&copy; 2025 BMKG. Semua hak dilindungi.</p>
+          <p class="mb-0">&copy; 2026 BMKG. Semua hak dilindungi.</p>
         </div>
       </div>
     </div>
   </footer>
   <div class="modal fade" id="shakemapModal" tabindex="-1" aria-labelledby="shakemapModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="shakemapModalLabel">
@@ -1420,6 +1479,61 @@
         </div>
         <div class="modal-body text-center">
           <img id="modalShakemapImage" src="" alt="Shakemap Detail" class="img-fluid rounded shadow">
+        </div>
+        <div class="modal-footer">
+          <a id="downloadShakemapBtn" href="#" class="btn btn-primary" target="_blank" rel="noopener">
+            <i class="fas fa-download me-2"></i>Unduh Shakemap
+          </a>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Notifikasi Gempa Terbaru -->
+  <div class="modal fade" id="latestEarthquakeModal" tabindex="-1" aria-labelledby="latestEarthquakeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="latestEarthquakeModalLabel">
+            <i class="fas fa-bell me-2"></i>Gempa Terbaru Dipublikasikan
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <span class="badge bg-danger me-2" id="latestEqMagnitudeBadge">M -</span>
+            <span class="text-muted small" id="latestEqPublishedAt">-</span>
+          </div>
+          <div class="fw-bold mb-2" id="latestEqWilayah">-</div>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <div class="border rounded p-2">
+                <div class="small text-muted">Waktu</div>
+                <div class="fw-semibold" id="latestEqWaktu">-</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border rounded p-2">
+                <div class="small text-muted">Kedalaman</div>
+                <div class="fw-semibold" id="latestEqKedalaman">-</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border rounded p-2">
+                <div class="small text-muted">Potensi</div>
+                <div class="fw-semibold" id="latestEqPotensi">-</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border rounded p-2">
+                <div class="small text-muted">Dirasakan</div>
+                <div class="fw-semibold" id="latestEqDirasakan">-</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1447,23 +1561,30 @@
     function initHomeEarthquakeMap() {
       const mapElement = document.getElementById('homeEarthquakeMap');
       if (!mapElement) return;
-      const lintang = {{ parse_coordinates(quakes.get('lintang', ''), quakes.get('bujur', ''))[0] if quakes and quakes.get('lintang') and quakes.get('bujur') else 'null' }};
-      const bujur = {{ parse_coordinates(quakes.get('lintang', ''), quakes.get('bujur', ''))[1] if quakes and quakes.get('lintang') and quakes.get('bujur') else 'null' }};
-      const magnitude = {{ quakes.get('magnitude') if quakes and quakes.get('magnitude') else 'null' }};
-      const wilayah = "{{ quakes.get('wilayah', 'N/A') if quakes else 'N/A' }}";
-      const tanggal = "{{ quakes.get('tanggal', 'N/A') if quakes else 'N/A' }}";
-      const jam = "{{ quakes.get('jam', 'N/A') if quakes else 'N/A' }}";
-      const kedalaman = "{{ quakes.get('kedalaman', 'N/A') if quakes else 'N/A' }}";
-      const mapCenter = lintang && bujur ? [lintang, bujur] : [-2.0, 118.0];
-      const zoomLevel = magnitude ? (magnitude >= 7.0 ? 8 : magnitude >= 5.0 ? 7 : 6) : 6;
+      const dataEl = document.getElementById('homeEarthquakeData');
+      const lintangRaw = dataEl ? dataEl.getAttribute('data-lintang') : '';
+      const bujurRaw = dataEl ? dataEl.getAttribute('data-bujur') : '';
+      const magnitudeRaw = dataEl ? dataEl.getAttribute('data-magnitude') : '';
+
+      const lintang = lintangRaw ? parseFloat(lintangRaw) : null;
+      const bujur = bujurRaw ? parseFloat(bujurRaw) : null;
+      const magnitude = magnitudeRaw ? parseFloat(magnitudeRaw) : null;
+
+      const wilayah = dataEl ? (dataEl.getAttribute('data-wilayah') || 'N/A') : 'N/A';
+      const tanggal = dataEl ? (dataEl.getAttribute('data-tanggal') || 'N/A') : 'N/A';
+      const jam = dataEl ? (dataEl.getAttribute('data-jam') || 'N/A') : 'N/A';
+      const kedalaman = dataEl ? (dataEl.getAttribute('data-kedalaman') || 'N/A') : 'N/A';
+
+      const mapCenter = (lintang !== null && bujur !== null) ? [lintang, bujur] : [-2.0, 118.0];
+      const zoomLevel = (magnitude !== null) ? (magnitude >= 7.0 ? 8 : magnitude >= 5.0 ? 7 : 6) : 6;
       window.homeEarthquakeMap = L.map('homeEarthquakeMap').setView(mapCenter, zoomLevel);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: 'Â© OpenStreetMap contributors',
         maxZoom: 18
       }).addTo(window.homeEarthquakeMap);
-      window.homeEarthquakeCoordinates = lintang && bujur ? [lintang, bujur] : null;
+      window.homeEarthquakeCoordinates = (lintang !== null && bujur !== null) ? [lintang, bujur] : null;
       window.homeEarthquakeZoomLevel = zoomLevel;
-      if (lintang && bujur) {
+      if (lintang !== null && bujur !== null) {
         const magnitudeText = magnitude ? `M ${magnitude}` : 'M N/A';
         const earthquakeIcon = L.divIcon({
           className: 'earthquake-magnitude-marker',
@@ -1508,9 +1629,11 @@
       const modalImage = document.getElementById('modalShakemapImage');
       const downloadBtn = document.getElementById('downloadShakemapBtn');
       modalImage.src = imageUrl;
-      downloadBtn.href = imageUrl;
-      downloadBtn.download = 'shakemap.jpg';
-      downloadBtn.onclick = function(e) {
+      if (downloadBtn) {
+        downloadBtn.href = imageUrl;
+        downloadBtn.setAttribute('download', 'shakemap.jpg');
+      }
+      if (downloadBtn) downloadBtn.onclick = function(e) {
         fetch(imageUrl)
           .then(response => response.blob())
           .then(blob => {
@@ -1613,9 +1736,11 @@
       const modalImage = document.getElementById('modalShakemapImage');
       const downloadBtn = document.getElementById('downloadShakemapBtn');
       modalImage.src = imageUrl;
-      downloadBtn.href = imageUrl;
-      downloadBtn.download = 'shakemap.jpg';
-      downloadBtn.onclick = function(e) {
+      if (downloadBtn) {
+        downloadBtn.href = imageUrl;
+        downloadBtn.setAttribute('download', 'shakemap.jpg');
+      }
+      if (downloadBtn) downloadBtn.onclick = function(e) {
         fetch(imageUrl)
           .then(response => response.blob())
           .then(blob => {
@@ -1634,6 +1759,110 @@
           });
       };
     }
+
+    // ============================
+    // Notifikasi Gempa Terbaru (Published by Petugas)
+    // ============================
+    const LATEST_EQ_SEEN_KEY = 'latest_published_earthquake_seen_id';
+    let latestPublishedEarthquakeCache = null;
+
+    function formatPublishedAt(isoString) {
+      if (!isoString) return '-';
+      try {
+        const dt = new Date(isoString);
+        return dt.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'medium' });
+      } catch (e) {
+        return isoString;
+      }
+    }
+
+    function setLatestEarthquakeUI(eq) {
+      if (!eq) return;
+      latestPublishedEarthquakeCache = eq;
+
+      const magnitude = eq.magnitude ? `M ${eq.magnitude}` : 'M -';
+      document.getElementById('latestEqMagnitudeBadge').textContent = magnitude;
+      document.getElementById('latestEqWilayah').textContent = eq.wilayah || '-';
+      document.getElementById('latestEqWaktu').textContent = (eq.tanggal || '-') + (eq.jam ? `, ${eq.jam}` : '');
+      document.getElementById('latestEqKedalaman').textContent = eq.kedalaman || '-';
+      document.getElementById('latestEqPotensi').textContent = eq.potensi || '-';
+      document.getElementById('latestEqDirasakan').textContent = eq.dirasakan || '-';
+      document.getElementById('latestEqPublishedAt').textContent = `Dipublikasikan: ${formatPublishedAt(eq.published_at)}`;
+
+      const noticeText = `${magnitude} • ${eq.wilayah || 'Lokasi tidak diketahui'} • ${(eq.tanggal || 'Tanggal tidak diketahui')}${eq.jam ? ` ${eq.jam}` : ''}`;
+      document.getElementById('latestEarthquakeNoticeText').textContent = noticeText;
+
+      const shakemapWrap = document.getElementById('latestEqShakemapWrap');
+      const shakemapBtn = document.getElementById('latestEqShakemapBtn');
+      if (eq.shakemap && eq.shakemap !== 'N/A') {
+        const shakemapUrl = `https://data.bmkg.go.id/DataMKG/TEWS/${eq.shakemap}`;
+        shakemapWrap.classList.remove('d-none');
+        shakemapBtn.onclick = () => openShakemapModal(shakemapUrl);
+      } else {
+        shakemapWrap.classList.add('d-none');
+        shakemapBtn.onclick = null;
+      }
+    }
+
+    function markLatestEarthquakeSeen(eqId) {
+      try {
+        localStorage.setItem(LATEST_EQ_SEEN_KEY, String(eqId));
+      } catch (e) {}
+    }
+
+    function getLatestEarthquakeSeen() {
+      try {
+        return localStorage.getItem(LATEST_EQ_SEEN_KEY);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function checkLatestPublishedEarthquake({ showModalIfNew } = { showModalIfNew: true }) {
+      try {
+        const res = await fetch('{{ url_for("public.api_latest_published_earthquake") }}', { headers: { 'Accept': 'application/json' } });
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        const eq = data.earthquake; 
+        if (!eq || !eq.id) return;
+
+        setLatestEarthquakeUI(eq);
+
+        const seenId = getLatestEarthquakeSeen();
+        const isNew = String(eq.id) !== String(seenId);
+
+        const notice = document.getElementById('latestEarthquakeNotice');
+        if (isNew) {
+          notice.classList.remove('d-none');
+          if (showModalIfNew) {
+            const modalEl = document.getElementById('latestEarthquakeModal');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+          }
+        } else {
+          notice.classList.add('d-none');
+        }
+      } catch (e) {
+        // silent
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const markSeenBtn = document.getElementById('latestEqMarkSeenBtn');
+      markSeenBtn.addEventListener('click', function() {
+        if (latestPublishedEarthquakeCache && latestPublishedEarthquakeCache.id) {
+          markLatestEarthquakeSeen(latestPublishedEarthquakeCache.id);
+        }
+        const notice = document.getElementById('latestEarthquakeNotice');
+        notice.classList.add('d-none');
+      });
+
+      // Initial check (show modal if new)
+      checkLatestPublishedEarthquake({ showModalIfNew: true });
+      // Poll every 60s (do not force modal repeatedly; only if new id)
+      setInterval(() => checkLatestPublishedEarthquake({ showModalIfNew: true }), 60000);
+    });
   </script>
 </body>
 </html>

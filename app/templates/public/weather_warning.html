@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peringatan Dini Cuaca - BMKG Info</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+      min-height: 100vh;
+    }
+    .bmkg-header {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 1rem 0;
+    }
+    .bmkg-logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+    .bmkg-logo:hover {
+      transform: translateY(-2px);
+    }
+    .bmkg-logo i {
+      font-size: 2.5rem;
+      color: #ffd700;
+      transition: all 0.3s ease;
+    }
+    .bmkg-logo:hover i {
+      transform: scale(1.1);
+      color: #ffed4e;
+    }
+    .bmkg-logo img {
+      width: 55px;
+      height: 55px;
+      object-fit: contain;
+      transition: all 0.3s ease;
+    }
+    .bmkg-text h4 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+    
+    .bmkg-text h5 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+    .current-time {
+      text-align: right;
+      font-size: 0.9rem;
+    }
+    .navbar-custom {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    .navbar-custom .nav-link {
+      color: #1976d2;
+      font-weight: 500;
+      padding: 0.75rem 1rem;
+      transition: all 0.3s ease;
+      position: relative;
+      text-align: center;
+      min-width: 120px;
+    }
+    .navbar-custom .nav-link:hover {
+      color: #1565c0;
+      background: rgba(25,118,210,0.1);
+      border-radius: 6px;
+    }
+    .navbar-custom .nav-link.active {
+      color: #1565c0;
+      background: rgba(25,118,210,0.15);
+      border-radius: 6px;
+    }
+    .navbar-toggler {
+      border: 1px solid #1976d2;
+      padding: 0.25rem 0.5rem;
+    }
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.2rem rgba(25,118,210,0.25);
+    }
+    .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%231976d2' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+    
+    @media (max-width: 991.98px) {
+      .navbar-toggler {
+        display: block !important;
+        margin-left: auto;
+      }
+    }
+    
+    @media (min-width: 992px) {
+      .navbar-toggler {
+        display: none !important;
+      }
+    }
+    .page-title {
+      background: rgb(244, 244, 244);
+      text-align: center;
+      padding: 3rem;
+      height: 320px;
+      margin-bottom: 0px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .page-title h1 {
+      color: #1976d2;
+      font-weight: 650;
+      margin-bottom: 1rem;
+      font-size: 2.5rem;
+    }
+    
+    .page-title p {
+      color: #6c757d;
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    
+    .footer {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 2rem 0;
+      margin-top: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    
+    .footer a {
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    
+    .footer a:hover {
+      color: #ffd700;
+      transform: translateY(-2px);
+    }
+    
+    .footer-logo {
+      max-width: 120px;
+      height: auto;
+    }
+    .footer-links {
+      line-height: 1.8;
+    }
+    
+    .footer-links p {
+      margin-bottom: 0.5rem;
+    }
+    
+    .footer-link {
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+    
+    .footer-link:hover {
+      color: #ffd700;
+      transform: translateY(-2px);
+    }
+    
+    .contact-info div {
+      margin-bottom: 0.5rem;
+    }
+    
+    @media (max-width: 768px) {
+      .navbar-nav {
+        margin-top: 1rem;
+      }
+      .navbar-nav .nav-link {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(25,118,210,0.1);
+      }
+      .navbar-nav .nav-link:last-child {
+        border-bottom: none;
+      }
+      .page-title {
+        height: 200px;
+        padding: 2rem 1rem;
+      }
+      
+      .page-title h1 {
+        font-size: 2rem;
+      }
+      
+      .page-title p {
+        font-size: 1rem;
+      }
+    }
+    .search-container {
+      
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin: 2rem auto 2rem auto;
+      max-width: 600px;
+      width: 100%;
+      border-radius: 25px;
+      border: 2px solid #aaaaaa;
+    }
+    .search-container i {
+      position: absolute;
+      left: 1rem;
+      color: #555;
+      font-size: 1.2rem;
+    }
+    .search-input {
+      flex-grow: 1;
+      height: 70px;
+      padding: 0.75rem 1rem 0.75rem 3rem;
+      border: none;
+      border-radius: 25px;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+    .search-input:focus {
+      border-color: #1976d2;
+      box-shadow: 0 0 0 0.2rem rgba(25, 118, 210, 0.25);
+      outline: none;
+    }
+    
+    .province-suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #dee2e6;
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 9999;
+      margin-top: 2px;
+    }
+    
+    .province-option {
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+      margin: 2px;
+    }
+    
+    .province-option:hover {
+      background: rgba(25, 118, 210, 0.12);
+      transform: translateY(-1px);
+    }
+    
+    .province-option.active {
+      background: rgba(25, 118, 210, 0.18);
+      color: #1565c0;
+    }
+    
+    .search-loading {
+      position: absolute;
+      top: 50%;
+      right: 1rem;
+      transform: translateY(-50%);
+      color: #1976d2;
+      font-size: 0.9rem;
+    }
+    #weatherMap {
+      height: 500px;
+      border-radius: 15px;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    #weatherMap::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      border-radius: 15px;
+      z-index: -1;
+      opacity: 0.3;
+    }
+    .no-warning {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #6c757d;
+    }
+    .no-warning i {
+      font-size: 4rem;
+      color: #28a745;
+      margin-bottom: 1rem;
+    }
+    
+    .warning-table-container {
+      background: white;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+    
+    .warning-table-container h5 {
+      color: #1976d2;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      font-size: 1.2rem;
+    }
+    
+    .warning-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    
+    .warning-table th {
+      background: #1976d2;
+      color: white;
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border: none;
+    }
+    
+    .warning-table th:first-child {
+      border-top-left-radius: 10px;
+    }
+    
+    .warning-table th:last-child {
+      border-top-right-radius: 10px;
+    }
+    
+    .warning-table td {
+      padding: 1rem;
+      border-bottom: 1px solid #e9ecef;
+      vertical-align: middle;
+    }
+    
+    .warning-table tr:hover td {
+      background: #f8f9fa;
+    }
+    
+    .warning-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .number-badge {
+      color: #495057;
+      padding: 0.4rem 0.8rem;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      text-align: center;
+      line-height: 22px;
+    }
+    
+    .province-badge {
+      color: #495057;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-block;
+      min-width: 120px;
+      text-align: left;
+    }
+    
+    .severity-badge {
+      padding: 0.4rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .severity-high {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .severity-medium {
+      background: #ffc107;
+      color: #212529;
+    }
+    
+    .severity-low {
+      background: #28a745;
+      color: white;
+    }
+    
+    .time-badge {
+      color: #495057;
+      padding: 0.6rem 1rem;
+      border-radius: 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-block;
+      min-width: 140px;
+      text-align: center;
+    }
+    
+      .action-btn {
+      border: none;
+      color: #1976d2;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .detail-view {
+      display: none;
+      animation: fadeIn 0.3s ease-in;
+    }
+    
+    .detail-view.active {
+      display: block;
+    }
+    
+    .list-view {
+      display: block;
+    }
+    
+    .list-view.hidden {
+      display: none;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .detail-header {
+      background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 15px;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    
+    .detail-content {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .detail-content h3 {
+      color: #1976d2;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+    
+    .detail-content p {
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+      color: #495057;
+      white-space: pre-line;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 0.95rem;
+      background: #ffffff;
+      padding: 1.5rem;
+      border-radius: 10px;
+    }
+    
+    .detail-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      margin-top: 1.5rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .detail-image-container {
+      text-align: center;
+      margin: 2rem 0;
+    }
+    
+    .detail-image-container img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      border: 3px solid #1976d2;
+    }
+    
+    .back-btn {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      border: none;
+      color: white;
+      padding: 0.8rem 2rem;
+      border-radius: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    /* Custom Popup Styles */
+    .leaflet-popup-content-wrapper {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      padding: 0;
+      overflow: hidden;
+    }
+    
+    .leaflet-popup-content {
+      margin: 0;
+      padding: 0;
+      min-width: 280px;
+      max-width: 320px;
+    }
+    
+    .custom-popup {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .popup-header {
+      background: #ffffff;
+      color: rgb(54, 54, 54);
+      padding: 1rem ;
+      border-radius: 15px 15px 0 0;
+    }
+    
+    .popup-header h6 {
+      margin: 0;
+      font-weight: 600;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .popup-body {
+      padding: 1rem 1.5rem;
+      background: white;
+    }
+    
+    .popup-info-item {
+      color: #495057;
+      font-size: 0.9rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #e9ecef;
+    }
+    
+    .popup-info-item:last-child {
+      border-bottom: none;
+      margin-bottom: 1rem;
+    }
+    
+    .popup-info-item i {
+      color: #1976d2;
+      width: 16px;
+      text-align: center;
+    }
+    
+    .popup-info-item strong {
+      color: #212529;
+      font-weight: 600;
+    }
+    
+    .popup-description {
+      color: #495057;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      margin-bottom: 1rem;
+    }
+    
+    .popup-severity {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    
+    .severity-high {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .severity-medium {
+      background: #ffc107;
+      color: #212529;
+    }
+    
+    .severity-low {
+      background: #28a745;
+      color: white;
+    }
+    
+    .popup-action {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      border: none;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+    
+    .popup-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(25, 118, 210, 0.3);
+    }
+    
+    /* Popup positioning */
+    .leaflet-popup-tip {
+      background: white;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .leaflet-popup-tip-container {
+      width: 30px;
+      height: 15px;
+      position: relative;
+      overflow: visible;
+    }
+    
+    @media (max-width: 768px) {
+      #weatherMap {
+        height: 350px;
+      }
+      .warning-panel {
+        height: auto;
+        margin-top: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bmkg-header">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="d-flex align-items-center">
+            <div class="bmkg-logo">
+              <img src="{{ url_for('static', filename='images/logo-bmkg.png') }}" alt="BMKG Logo" class="img-fluid">
+            </div>
+            <div class="bmkg-text">
+              <a href="{{ url_for('public.home') }}" class="text-decoration-none text-white">
+                <h4 class="mb-1">BADAN METEOROLOGI,</h4>
+                <h5 class="mb-0">KLIMATOLOGI, DAN GEOFISIKA</h5>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="current-time text-end">
+            <div id="currentTime" class="fw-bold"></div>
+            <div class="small">STANDAR WAKTU INDONESIA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <div class="navbar-nav w-100 d-flex justify-content-center">
+          <a class="nav-link" href="{{ url_for('public.home') }}">Beranda</a>
+          <a class="nav-link" href="{{ url_for('public.cuaca') }}">Cuaca</a>
+          <a class="nav-link" href="{{ url_for('public.gempa') }}">Gempa Bumi</a>
+          <a class="nav-link" href="{{ url_for('public.edukasi') }}">Edukasi</a>
+          <a class="nav-link active" href="{{ url_for('public.weather_warning') }}">Peringatan Cuaca</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div class="main-content">
+    <div class="page-title" id="pageTitle">
+      <h1>Peringatan Dini Cuaca</h1>
+      <p>Peringatan dini hujan sedang hingga lebat yang dapat disertai petir dan angin kencang di wilayah Indonesia</p>
+    </div>
+    <div class="container">
+
+    <!-- List View (Default) -->
+    <div class="list-view" id="listView">
+      <!-- Search with Suggestions -->
+      <div class="search-container">
+        <i class="fas fa-search"></i>
+        <input 
+          type="text" 
+          class="form-control search-input" 
+          id="provinceSearch" 
+          placeholder="Cari provinsi (minimal 3 karakter)..."
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="provinceOptions"
+          aria-expanded="false"
+          onkeydown="handleProvinceEnterKey(event)"
+          oninput="handleProvinceInput(event)"
+          onchange="handleProvinceSelection()"
+        >
+        <div id="provinceOptions" class="province-suggestions" role="listbox" style="display: none;"></div>
+        <div class="search-loading" id="provinceSearchLoading" style="display: none;">
+          <i class="fas fa-spinner fa-spin"></i>
+        </div>
+      </div>
+
+      <!-- Map Full Width -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div id="weatherMap"></div>
+      </div>
+    </div>
+
+      <!-- Peringatan Dini Cuaca Provinsi Aktif Table -->
+      <div class="warning-table-container">
+        <h5>Peringatan Dini Cuaca Provinsi Aktif</h5>
+        <div class="table-responsive">
+          <table class="warning-table" id="warningTable">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Provinsi</th>
+                <th>Waktu Mulai</th>
+                <th>Waktu Berakhir</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="warningTableBody">
+              <tr>
+                <td colspan="5" class="text-center">
+                  <div class="no-warning">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Memuat data peringatan...</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail View (Hidden by default) -->
+    <div class="detail-view" id="detailView">
+      <button class="back-btn" onclick="backToList()">
+        <i class="fas fa-arrow-left me-2"></i>Kembali ke Daftar Peringatan
+      </button>
+      
+      <div class="detail-header">
+        <h2 id="detailProvince">Peringatan Dini Cuaca</h2>
+        <p id="detailTime">Memuat data...</p>
+      </div>
+      
+      <div class="detail-content">
+        <div id="detailDescription">
+          <p>Memuat informasi detail...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Initialize map
+    let map;
+    let warningMarkers = [];
+    
+    function initMap() {
+      map = L.map('weatherMap').setView([-2.5, 118], 5);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+    }
+
+    // Load weather warnings
+    async function loadWeatherWarnings() {
+      try {
+        const response = await fetch('/api/weather-warnings');
+        const data = await response.json();
+        
+        if (data.success) {
+          // Enrich warnings with CAP detail data
+          const enrichedWarnings = await Promise.all(
+            data.warnings.map(async (warning) => {
+              if (warning.cap_code) {
+                try {
+                  const detailResponse = await fetch(`/api/weather-warning/${warning.cap_code}`);
+                  const detailData = await detailResponse.json();
+                  
+                  if (detailData.success) {
+                    // Merge RSS data with CAP detail data
+                    return {
+                      ...warning,
+                      effective: detailData.data.effective,
+                      expires: detailData.data.expires,
+                      severity: detailData.data.severity,
+                      urgency: detailData.data.urgency,
+                      certainty: detailData.data.certainty,
+                      event: detailData.data.event,
+                      description: detailData.data.description,
+                      areas: detailData.data.areas
+                    };
+                  }
+                } catch (error) {
+                  console.warn(`Failed to fetch detail for ${warning.cap_code}:`, error);
+                }
+              }
+              return warning;
+            })
+          );
+          
+          displayWarnings(enrichedWarnings);
+          displayWarningsOnMap(enrichedWarnings);
+        }
+        
+      } catch (error) {
+        console.error('Error loading weather warnings:', error);
+      }
+    }
+
+    // Display warnings in table
+    function displayWarnings(warnings) {
+      // Display all warnings in table
+      displayWarningTable(warnings);
+      // Update province dropdown with data from warnings
+      updateProvinceDropdown(warnings);
+    }
+    
+    // Update province dropdown with available provinces
+    function updateProvinceDropdown(warnings) {
+      const dropdown = document.getElementById('provinceDropdown');
+      const searchInput = document.getElementById('provinceSearch');
+      
+      if (warnings.length === 0) {
+        dropdown.innerHTML = '<li><a class="dropdown-item disabled" href="#" data-province="">Tidak Ada Peringatan</a></li>';
+        searchInput.placeholder = 'Tidak ada peringatan aktif';
+        return;
+      }
+      
+      // Extract unique provinces from warnings
+      const uniqueProvinces = [...new Set(warnings.map(w => w.province).filter(p => p))];
+      
+      if (uniqueProvinces.length === 0) {
+        dropdown.innerHTML = '<li><a class="dropdown-item disabled" href="#" data-province="">Tidak Ditemukan</a></li>';
+        return;
+      }
+      
+      // Sort provinces alphabetically
+      uniqueProvinces.sort((a, b) => a.localeCompare(b));
+      
+      // Generate dropdown HTML
+      let dropdownHTML = '<li><a class="dropdown-item" href="#" data-province="">Semua Provinsi</a></li>';
+      uniqueProvinces.forEach(province => {
+        dropdownHTML += `<li><a class="dropdown-item" href="#" data-province="${province}">${province}</a></li>`;
+      });
+      
+      dropdown.innerHTML = dropdownHTML;
+    }
+    
+    // Handle dropdown selection
+    function handleProvinceSelection(provinceName) {
+      const searchInput = document.getElementById('provinceSearch');
+      
+      if (!provinceName) {
+        // Show all warnings
+        searchInput.value = '';
+        searchInput.placeholder = 'Pilih provinsi...';
+        loadWeatherWarnings();
+        return;
+      }
+      
+      // Check if province exists in current warnings
+      const tableRows = document.querySelectorAll('#warningTableBody tr');
+      let found = false;
+      
+      tableRows.forEach(row => {
+        const provinceCell = row.querySelector('td:nth-child(2)');
+        if (provinceCell && provinceCell.textContent.trim() === provinceName) {
+          found = true;
+          // Get the warning data from the row or fetch fresh data
+          const detailBtn = row.querySelector('.action-btn');
+          if (detailBtn) {
+            // Trigger click on detail button
+            detailBtn.click();
+          }
+        }
+      });
+      
+      if (!found) {
+        // Province not found, show "Tidak Ditemukan"
+        const dropdown = document.getElementById('provinceDropdown');
+        dropdown.innerHTML = '<li><a class="dropdown-item disabled" href="#" data-province="">Tidak Ditemukan</a></li>';
+        searchInput.value = provinceName;
+        searchInput.placeholder = 'Provinsi tidak ditemukan';
+      }
+    }
+    
+    // Display warnings in table
+    function displayWarningTable(warnings) {
+      const tableBody = document.getElementById('warningTableBody');
+      
+      if (warnings.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center">
+              <div class="no-warning">
+                <i class="fas fa-check-circle"></i>
+                <p>Tidak ada peringatan dini cuaca yang aktif</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      const tableHTML = warnings.map((warning, index) => {
+        // Mapping untuk singkatan provinsi ke nama lengkap
+        const provinceAbbreviations = {
+          "Kep. Riau": "Kepulauan Riau",
+          "DIY": "DI Yogyakarta", 
+          "DKI": "DKI Jakarta",
+          "Kep. Bangka Belitung": "Bangka Belitung",
+          "Kep. Bangka": "Bangka Belitung",
+          "Kep. Belitung": "Bangka Belitung"
+        };
+        
+        // Daftar lengkap provinsi Indonesia untuk matching yang akurat
+        const provinces = [
+          "Aceh", "Sumatera Utara", "Sumatera Barat", "Sumatera Selatan", "Riau", "Kepulauan Riau",
+          "Jambi", "Bengkulu", "Lampung", "Bangka Belitung", "Banten", "DKI Jakarta", "Jawa Barat",
+          "Jawa Tengah", "DI Yogyakarta", "Jawa Timur", "Bali", "Nusa Tenggara Barat", "Nusa Tenggara Timur",
+          "Kalimantan Barat", "Kalimantan Tengah", "Kalimantan Selatan", "Kalimantan Timur", "Kalimantan Utara",
+          "Sulawesi Utara", "Sulawesi Tengah", "Sulawesi Selatan", "Sulawesi Tenggara", "Sulawesi Barat",
+          "Gorontalo", "Maluku", "Maluku Utara", "Papua", "Papua Barat", "Papua Selatan", "Papua Tengah",
+          "Papua Pegunungan", "Papua Barat Daya"
+        ];
+        
+        // Fungsi untuk membersihkan nama provinsi
+        const cleanProvinceName = (province) => {
+          if (!province) return 'N/A';
+          
+          // Handle format "Hujan Lebat Disertai Petir Di [Nama Provinsi]"
+          const diMatch = province.match(/.*?\s+Di\s+([A-Za-z\s]+?)(?:\s|$)/i);
+          if (diMatch) {
+            let cleaned = diMatch[1].trim();
+            // Hapus kata-kata cuaca yang mungkin tersisa
+            cleaned = cleaned.replace(/\s+(Hujan|Lebat|Disertai|Petir|Angin|Kencang|Banjir).*$/gi, '');
+            
+            // Cek mapping singkatan terlebih dahulu
+            for (const [abbrev, fullName] of Object.entries(provinceAbbreviations)) {
+              if (cleaned.toLowerCase() === abbrev.toLowerCase()) {
+                return fullName;
+              }
+            }
+            
+            // Cari provinsi yang cocok dengan daftar lengkap
+            for (const prov of provinces) {
+              if (prov.toLowerCase() === cleaned.toLowerCase()) {
+                return prov;
+              }
+            }
+            
+            // Kemudian cari partial match yang lebih spesifik
+            // Tapi hindari partial match yang bisa menyebabkan kebingungan antara Riau dan Kepulauan Riau
+            let bestMatch = null;
+            let bestScore = 0;
+            for (const prov of provinces) {
+              // Skip partial match untuk provinsi yang mengandung nama provinsi lain
+              if (cleaned.toLowerCase() === "riau" && prov.toLowerCase() === "kepulauan riau") {
+                continue; // Skip, jangan match "Riau" ke "Kepulauan Riau"
+              }
+              if (cleaned.toLowerCase() === "kepulauan riau" && prov.toLowerCase() === "riau") {
+                continue; // Skip, jangan match "Kepulauan Riau" ke "Riau"
+              }
+              
+              if (prov.toLowerCase().includes(cleaned.toLowerCase()) || 
+                  cleaned.toLowerCase().includes(prov.toLowerCase())) {
+                const score = cleaned.length / prov.length;
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestMatch = prov;
+                }
+              }
+            }
+            
+            if (bestMatch) {
+              return bestMatch;
+            }
+            
+            return capitalizeWords(cleaned);
+          }
+          
+          // Hapus kata-kata common yang tidak perlu
+          let cleaned = province
+            .replace(/Peringatan Dini Cuaca/gi, '')
+            .replace(/Cuaca/gi, '')
+            .replace(/Warning/gi, '')
+            .replace(/Berlaku/gi, '')
+            .replace(/Peringatan/gi, '')
+            .trim();
+          
+          // Cek mapping singkatan terlebih dahulu
+          for (const [abbrev, fullName] of Object.entries(provinceAbbreviations)) {
+            if (cleaned.toLowerCase() === abbrev.toLowerCase()) {
+              return fullName;
+            }
+          }
+          
+          // Cari provinsi yang cocok dengan daftar lengkap
+          for (const prov of provinces) {
+            if (prov.toLowerCase() === cleaned.toLowerCase()) {
+              return prov;
+            }
+          }
+          
+          // Kemudian cari partial match yang lebih spesifik
+          // Tapi hindari partial match yang bisa menyebabkan kebingungan antara Riau dan Kepulauan Riau
+          let bestMatch = null;
+          let bestScore = 0;
+          for (const prov of provinces) {
+            // Skip partial match untuk provinsi yang mengandung nama provinsi lain
+            if (cleaned.toLowerCase() === "riau" && prov.toLowerCase() === "kepulauan riau") {
+              continue; // Skip, jangan match "Riau" ke "Kepulauan Riau"
+            }
+            if (cleaned.toLowerCase() === "kepulauan riau" && prov.toLowerCase() === "riau") {
+              continue; // Skip, jangan match "Kepulauan Riau" ke "Riau"
+            }
+            
+            if (prov.toLowerCase().includes(cleaned.toLowerCase()) || 
+                cleaned.toLowerCase().includes(prov.toLowerCase())) {
+              const score = cleaned.length / prov.length;
+              if (score > bestScore) {
+                bestScore = score;
+                bestMatch = prov;
+              }
+            }
+          }
+          
+          if (bestMatch) {
+            return bestMatch;
+          }
+          
+          // Capitalize setiap kata
+          return capitalizeWords(cleaned);
+        };
+        
+        // Helper function untuk capitalize words
+        const capitalizeWords = (str) => {
+          return str.split(' ').map(word => 
+            word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+          ).join(' ');
+        };
+        
+        // Format waktu mulai dan berakhir dari API CAP
+        const formatDateTime = (dateStr) => {
+          if (!dateStr) return 'N/A';
+          
+          const date = new Date(dateStr);
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+          
+          const day = date.getDate();
+          const month = months[date.getMonth()];
+          const year = date.getFullYear();
+          const hours = date.getHours().toString().padStart(2, '0');
+          const minutes = date.getMinutes().toString().padStart(2, '0');
+          
+          return `${day} ${month} ${year}, ${hours}.${minutes} WIB`;
+        };
+        
+        const startTime = warning.effective || warning.pub_datetime ? 
+          formatDateTime(warning.effective || warning.pub_datetime) : 'N/A';
+        
+        const endTime = warning.expires || warning.effective ? 
+          formatDateTime(warning.expires || (warning.pub_datetime ? 
+            new Date(warning.pub_datetime.getTime() + 6 * 60 * 60 * 1000) : null)) : 'N/A';
+        
+        return `
+          <tr>
+            <td>
+              <span class="number-badge">${index + 1}</span>
+            </td>
+            <td>
+              <span class="province-badge">${cleanProvinceName(warning.province)}</span>
+            </td>
+            <td>
+              <span class="time-badge">${startTime}</span>
+            </td>
+            <td>
+              <span class="time-badge">${endTime}</span>
+            </td>
+            <td>
+              <button class="action-btn" onclick="showWarningDetail('${warning.cap_code}')">
+               Lihat Detail
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      
+      tableBody.innerHTML = tableHTML;
+    }
+    
+    // Get severity class based on description
+    function getSeverityClass(description) {
+      const desc = description.toLowerCase();
+      if (desc.includes('lebat') || desc.includes('ekstrem') || desc.includes('berat')) {
+        return 'severity-high';
+      } else if (desc.includes('sedang') || desc.includes('moderat')) {
+        return 'severity-medium';
+      } else {
+        return 'severity-low';
+      }
+    }
+    
+    // Get severity text based on description
+    function getSeverityText(description) {
+      const desc = description.toLowerCase();
+      if (desc.includes('lebat') || desc.includes('ekstrem') || desc.includes('berat')) {
+        return 'Tinggi';
+      } else if (desc.includes('sedang') || desc.includes('moderat')) {
+        return 'Sedang';
+      } else {
+        return 'Rendah';
+      }
+    }
+    
+    // Get event type based on description
+    function getEventType(description) {
+      const desc = description.toLowerCase();
+      if (desc.includes('hujan')) {
+        return 'Hujan Lebat';
+      } else if (desc.includes('angin')) {
+        return 'Angin Kencang';
+      } else if (desc.includes('petir')) {
+        return 'Petir';
+      } else if (desc.includes('banjir')) {
+        return 'Potensi Banjir';
+      } else {
+        return 'Cuaca Ekstrem';
+      }
+    }
+
+    // Display warnings on the map with custom popup
+    async function displayWarningsOnMap(warnings) {
+      // Clear existing markers
+      warningMarkers.forEach(marker => map.removeLayer(marker));
+      warningMarkers = [];
+      
+      for (const warning of warnings) {
+        if (warning.cap_code) {
+          try {
+            const response = await fetch(`/api/weather-warning/${warning.cap_code}`);
+            const data = await response.json();
+            
+            if (data.success && data.data.areas && data.data.areas.length > 0) {
+              const area = data.data.areas[0];
+              
+              // Get severity class
+              const severityClass = getSeverityClass(warning.description);
+              const severityText = getSeverityText(warning.description);
+              
+              if (area.polygons && area.polygons.length > 0) {
+                // Create polygon for the area
+                const polygon = L.polygon(area.polygons, {
+                  color: '#ff9800',
+                  fillColor: '#ff9800',
+                  fillOpacity: 0.3,
+                  weight: 2
+                }).addTo(map);
+                
+                // Create custom popup content
+                const popupContent = createCustomPopup(warning, severityClass, severityText);
+                
+                // Bind popup with custom options
+                polygon.bindPopup(popupContent, {
+                  maxWidth: 320,
+                  minWidth: 280,
+                  className: 'custom-popup'
+                });
+                
+                warningMarkers.push(polygon);
+              }
+              
+              if (area.circles && area.circles.length > 0) {
+                // Create circle markers
+                area.circles.forEach(circle => {
+                  const circleMarker = L.circle(circle.center, {
+                    radius: circle.radius * 1000, // Convert km to meters
+                    color: '#ff9800',
+                    fillColor: '#ff9800',
+                    fillOpacity: 0.3,
+                    weight: 2
+                  }).addTo(map);
+                  
+                  // Create custom popup content
+                  const popupContent = createCustomPopup(warning, severityClass, severityText);
+                  
+                  // Bind popup with custom options
+                  circleMarker.bindPopup(popupContent, {
+                    maxWidth: 320,
+                    minWidth: 280,
+                    className: 'custom-popup'
+                  });
+                  
+                  warningMarkers.push(circleMarker);
+                });
+              }
+            }
+          } catch (error) {
+            console.warn(`Failed to load detail for ${warning.cap_code}:`, error);
+          }
+        }
+      }
+      
+      // Fit map to show all warnings if there are any
+      if (warningMarkers.length > 0) {
+        const group = new L.featureGroup(warningMarkers);
+        map.fitBounds(group.getBounds().pad(0.1));
+      }
+    }
+    
+    // Create custom popup content with API data
+    function createCustomPopup(warning, severityClass, severityText) {
+      const formatDateTime = (dateStr) => {
+        if (!dateStr) return 'N/A';
+        const date = new Date(dateStr);
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const day = date.getDate();
+        const month = months[date.getMonth()];
+        const year = date.getFullYear();
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        return `${day} ${month} ${year}, ${hours}.${minutes} WIB`;
+      };
+      
+      // Get data from API (warning object already contains enriched data)
+      const startTime = warning.effective || warning.pub_datetime ? 
+        formatDateTime(warning.effective || warning.pub_datetime) : 'N/A';
+      
+      const endTime = warning.expires ? 
+        formatDateTime(warning.expires) : 'N/A';
+      
+      const eventType = warning.event || 'Cuaca Ekstrem';
+      
+      return `
+        <div class="custom-popup">
+          <div class="popup-header">
+            <h6>${warning.province}</h6>
+          </div>
+          <div class="popup-body">
+            <div class="popup-info-item">
+              <i class="fas fa-play-circle"></i>
+              <strong>Mulai:</strong> ${startTime}
+            </div>
+            <div class="popup-info-item">
+              <i class="fas fa-stop-circle"></i>
+              <strong>Berakhir:</strong> ${endTime}
+            </div>
+            <div class="popup-info-item">
+              <i class="fas fa-exclamation-triangle"></i>
+              <strong>Peringatan:</strong> ${eventType}
+            </div>
+            <button class="popup-action" onclick="showWarningDetail('${warning.cap_code}')">
+              <i class="fas fa-eye me-1"></i>
+              Lihat Detail
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Show warning detail in detail view
+    async function showWarningDetail(cap_code) {
+      try {
+        const response = await fetch(`/api/weather-warning/${cap_code}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          const alert = data.data;
+          
+          // Update page title
+          const pageTitle = document.getElementById('pageTitle');
+          const detailProvince = document.getElementById('detailProvince');
+          
+          // Extract province from areas or headline
+          const provinceName = extractProvinceFromAlert(alert);
+          pageTitle.innerHTML = `
+            <h1>Peringatan Dini Cuaca Di ${provinceName}</h1>
+            <p>Peringatan dini hujan sedang hingga lebat yang dapat disertai petir dan angin kencang di wilayah ${provinceName}</p>
+          `;
+          detailProvince.textContent = `Peringatan Dini Cuaca Di ${provinceName}`;
+          
+          // Format time for detail header
+          const formatDetailTime = (dateStr) => {
+            if (!dateStr) return 'N/A';
+            const date = new Date(dateStr);
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const day = date.getDate();
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            return `tgl ${day} ${month} ${year} pkl. ${hours}:${minutes} WIB`;
+          };
+          
+          const detailTime = document.getElementById('detailTime');
+          detailTime.textContent = formatDetailTime(alert.effective);
+          
+          // Format description in UPDATE format
+          const formattedDescription = formatUpdateDescription(alert);
+          
+          // Update detail content
+          const detailDescription = document.getElementById('detailDescription');
+          let contentHTML = `
+            <h3>UPDATE Peringatan Dini Cuaca</h3>
+            <p>${formattedDescription}</p>
+          `;
+          
+          // Add province image if available from API
+          if (alert.web) {
+            contentHTML += `
+              <div class="detail-image-container">
+                <h4>Peta Wilayah Terdampak</h4>
+                <img src="${alert.web}" alt="Peta Peringatan Cuaca ${provinceName}" 
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <div style="display:none; color: #6c757d; margin-top: 1rem;">
+                  <i class="fas fa-image"></i> Peta tidak tersedia
+                </div>
+              </div>
+            `;
+          }
+          
+          detailDescription.innerHTML = contentHTML;
+          
+          // Show detail view, hide list view
+          document.getElementById('listView').classList.add('hidden');
+          document.getElementById('detailView').classList.add('active');
+          
+        } else {
+          showError('Gagal memuat detail peringatan');
+        }
+      } catch (error) {
+        console.error('Error showing warning detail:', error);
+        showError('Terjadi kesalahan saat memuat detail');
+      }
+    }
+    
+    // Extract province name from alert data
+    function extractProvinceFromAlert(alert) {
+      // Try to extract from areas first
+      if (alert.areas && alert.areas.length > 0) {
+        const areaDesc = alert.areas[0].area_desc || '';
+        // Look for province name in area description
+        const provinceMatch = areaDesc.match(/(?:Kabupaten|Kota)\s+([^:,\n]+)/i);
+        if (provinceMatch) {
+          return provinceMatch[1].trim();
+        }
+      }
+      
+      // Fallback to headline
+      if (alert.headline) {
+        const headlineMatch = alert.headline.match(/(?:Wilayah|DI|Provinsi)\s+([^,\n]+)/i);
+        if (headlineMatch) {
+          return headlineMatch[1].trim();
+        }
+      }
+      
+      return 'Indonesia';
+    }
+    
+    // Format description in UPDATE format with complete data from CAP Detail
+    function formatUpdateDescription(alert) {
+      const provinceName = extractProvinceFromAlert(alert);
+      
+      // Format effective time
+      const formatTime = (dateStr) => {
+        if (!dateStr) return 'N/A';
+        const date = new Date(dateStr);
+        const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                       'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const day = date.getDate();
+        const month = months[date.getMonth()];
+        const year = date.getFullYear();
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        return `${day} ${month} ${year} pkl. ${hours}:${minutes} WIB`;
+      };
+      
+      // Format expires time
+      const formatExpiresTime = (dateStr) => {
+        if (!dateStr) return 'N/A';
+        const date = new Date(dateStr);
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        return `pkl. ${hours}:${minutes} WIB`;
+      };
+      
+      // Get severity text
+      const getSeverityText = (severity) => {
+        const severityMap = {
+          'Extreme': 'Ekstrem',
+          'Severe': 'Parah',
+          'Moderate': 'Sedang',
+          'Minor': 'Ringan',
+          'Unknown': 'Tidak Diketahui'
+        };
+        return severityMap[severity] || severity || 'Tidak Diketahui';
+      };
+      
+      // Get urgency text
+      const getUrgencyText = (urgency) => {
+        const urgencyMap = {
+          'Immediate': 'Segera',
+          'Expected': 'Diperkirakan',
+          'Future': 'Akan Datang',
+          'Past': 'Sudah Lewat',
+          'Unknown': 'Tidak Diketahui'
+        };
+        return urgencyMap[urgency] || urgency || 'Tidak Diketahui';
+      };
+      
+      // Extract and format areas
+      let areasText = '';
+      let affectedAreas = [];
+      
+      if (alert.areas && alert.areas.length > 0) {
+        const areas = alert.areas[0].area_desc || '';
+        // Split by comma and format
+        const areaList = areas.split(',').map(area => area.trim()).filter(area => area);
+        
+        // Group areas by regency/city
+        const regencies = {};
+        areaList.forEach(area => {
+          const match = area.match(/^(Kabupaten|Kota)\s+(.+)$/);
+          if (match) {
+            const type = match[1];
+            const name = match[2];
+            if (!regencies[type]) regencies[type] = [];
+            regencies[type].push(name);
+            affectedAreas.push(`${type} ${name}`);
+          }
+        });
+        
+        // Format areas
+        Object.entries(regencies).forEach(([type, names]) => {
+          areasText += `\n${type} ${provinceName}: ${names.join(', ')},`;
+        });
+        
+        // Remove trailing comma
+        areasText = areasText.replace(/,\s*$/, '');
+      }
+      
+      // Build the complete UPDATE description
+      let description = `UPDATE Peringatan Dini Cuaca Wilayah ${provinceName}\n`;
+      
+      // Add effective time and location
+      description += `Waktu Mulai: ${formatTime(alert.effective)}\n`;
+      
+      // Add severity and urgency
+      description += `Tingkat Keparahan: ${getSeverityText(alert.severity)}\n`;
+      description += `Tingkat Kepentingan: ${getUrgencyText(alert.urgency)}\n`;
+      
+      // Add event type and potential
+      const eventType = alert.event || 'Cuaca Ekstrem';
+      description += `Potensi Cuaca: ${eventType}\n`;
+      
+      // Add certainty
+      const getCertaintyText = (certainty) => {
+        const certaintyMap = {
+          'Observed': 'Teramati',
+          'Likely': 'Kemungkinan Besar',
+          'Possible': 'Mungkin',
+          'Unlikely': 'Tidak Mungkin',
+          'Unknown': 'Tidak Diketahui'
+        };
+        return certaintyMap[certainty] || certainty || 'Tidak Diketahui';
+      };
+      description += `Tingkat Keyakinan: ${getCertaintyText(alert.certainty)}\n\n`;
+      
+      // Add description from CAP
+      if (alert.description) {
+        description += `Deskripsi: ${alert.description}\n\n`;
+      }
+      
+      // Add affected areas
+      if (areasText) {
+        description += `Wilayah Terdampak:${areasText}\n\n`;
+      }
+      
+      // Add expiration time
+      if (alert.expires) {
+        description += `Waktu Berakhir: ${formatExpiresTime(alert.expires)}\n`;
+      }
+      
+      // Add sender/forecaster info
+      const sender = alert.sender_name || 'Prakirawan BMKG';
+      description += `\nSumber: ${sender} - ${provinceName}`;
+      
+      return description;
+    }
+    
+    // Back to list view
+    function backToList() {
+      // Reset page title
+      const pageTitle = document.getElementById('pageTitle');
+      pageTitle.innerHTML = `
+        <h1>Peringatan Dini Cuaca</h1>
+        <p>Informasi peringatan dini cuaca ekstrem di Indonesia</p>
+      `;
+      
+      // Hide detail view, show list view
+      document.getElementById('detailView').classList.remove('active');
+      document.getElementById('listView').classList.remove('hidden');
+    }
+
+    // State for province autocomplete suggestions
+    let activeProvinceSuggestionIndex = -1;
+    let isSelectingProvinceSuggestion = false;
+    let provinceSearchTimeout = null;
+
+    function handleProvinceEnterKey(event) {
+      const optionsContainer = document.getElementById('provinceOptions');
+      const items = optionsContainer ? Array.from(optionsContainer.querySelectorAll('.province-option')) : [];
+
+      // When there are no suggestions, keep original behavior.
+      const hasActive = activeProvinceSuggestionIndex >= 0 && activeProvinceSuggestionIndex < items.length;
+
+      if (event.key === 'Enter' || event.keyCode === 13) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (hasActive) {
+          chooseProvinceSuggestion(items[activeProvinceSuggestionIndex]);
+          return;
+        }
+
+        // If no active suggestion, trigger search
+        handleProvinceSelection();
+        return;
+      }
+
+      if (event.key === 'ArrowDown') {
+        if (!items.length) return;
+        event.preventDefault();
+        activeProvinceSuggestionIndex = Math.min(activeProvinceSuggestionIndex + 1, items.length - 1);
+        syncActiveProvinceSuggestion(items);
+        return;
+      }
+
+      if (event.key === 'ArrowUp') {
+        if (!items.length) return;
+        event.preventDefault();
+        activeProvinceSuggestionIndex = Math.max(activeProvinceSuggestionIndex - 1, 0);
+        syncActiveProvinceSuggestion(items);
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        hideProvinceOptions();
+        activeProvinceSuggestionIndex = -1;
+        return;
+      }
+    }
+
+    function handleProvinceInput(event) {
+      if (isSelectingProvinceSuggestion) return;
+      
+      const query = event.target.value.trim();
+      const optionsContainer = document.getElementById('provinceOptions');
+      const loadingElement = document.getElementById('provinceSearchLoading');
+      
+      if (!optionsContainer) return;
+
+      // Clear previous timeout
+      if (provinceSearchTimeout) {
+        clearTimeout(provinceSearchTimeout);
+      }
+
+      // Hide options if query is too short
+      if (query.length < 3) {
+        loadingElement.style.display = 'none';
+        optionsContainer.innerHTML = '';
+        hideProvinceOptions();
+        activeProvinceSuggestionIndex = -1;
+        return;
+      }
+
+      // Show loading
+      loadingElement.style.display = 'block';
+
+      provinceSearchTimeout = setTimeout(() => {
+        fetchProvinceSuggestions(query);
+      }, 300);
+    }
+
+    function fetchProvinceSuggestions(query) {
+      const loadingElement = document.getElementById('provinceSearchLoading');
+      
+      fetch(`/api/province-suggestions?q=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(data => {
+          loadingElement.style.display = 'none';
+          if (data.suggestions && data.suggestions.length > 0) {
+            populateProvinceSuggestions(data.suggestions);
+          } else {
+            hideProvinceOptions();
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching province suggestions:', error);
+          loadingElement.style.display = 'none';
+          hideProvinceOptions();
+        });
+    }
+
+    function hideProvinceOptions() {
+      const optionsContainer = document.getElementById('provinceOptions');
+      const searchInput = document.getElementById('provinceSearch');
+      
+      if (optionsContainer) {
+        optionsContainer.style.display = 'none';
+      }
+      if (searchInput) searchInput.setAttribute('aria-expanded', 'false');
+    }
+
+    function showProvinceOptions() {
+      const optionsContainer = document.getElementById('provinceOptions');
+      const searchInput = document.getElementById('provinceSearch');
+      
+      if (optionsContainer) {
+        optionsContainer.style.display = 'block';
+      }
+      if (searchInput) searchInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function syncActiveProvinceSuggestion(items) {
+      items.forEach((item, index) => {
+        if (index === activeProvinceSuggestionIndex) item.classList.add('active');
+        else item.classList.remove('active');
+      });
+    }
+
+    function chooseProvinceSuggestion(optionEl) {
+      if (!optionEl) return;
+
+      const provinceName = optionEl.getAttribute('data-province');
+      const searchInput = document.getElementById('provinceSearch');
+      
+      if (!searchInput) return;
+
+      // Prevent handleProvinceInput() from firing while we update the value.
+      isSelectingProvinceSuggestion = true;
+      searchInput.value = provinceName || '';
+
+      hideProvinceOptions();
+      activeProvinceSuggestionIndex = -1;
+
+      // Allow next typing to fetch suggestions again.
+      setTimeout(() => {
+        isSelectingProvinceSuggestion = false;
+      }, 0);
+
+      // Handle selection
+      handleProvinceSelection(provinceName);
+    }
+
+    function populateProvinceSuggestions(suggestions) {
+      const optionsContainer = document.getElementById('provinceOptions');
+      if (!optionsContainer) {
+        console.error('Province suggestions container not found');
+        return;
+      }
+      
+      optionsContainer.innerHTML = '';
+
+      // Limit suggestions so dropdown stays scrollable
+      const limitedSuggestions = Array.isArray(suggestions) ? suggestions.slice(0, 10) : [];
+
+      if (!limitedSuggestions.length) {
+        hideProvinceOptions();
+        return;
+      }
+
+      const items = [];
+
+      limitedSuggestions.forEach((suggestion) => {
+        const name = suggestion.name || '';
+        const display = suggestion.display || name;
+
+        const optionEl = document.createElement('div');
+        
+        // Check if this is the "Tidak ditemukan" message
+        if (display === 'Tidak ditemukan') {
+          optionEl.className = 'province-option disabled';
+          optionEl.setAttribute('role', 'option');
+          optionEl.setAttribute('data-province', '');
+          optionEl.innerHTML = `<span>${display}</span>`;
+          optionEl.style.cursor = 'not-allowed';
+          optionEl.style.color = '#6c757d';
+          optionEl.style.fontStyle = 'italic';
+        } else {
+          optionEl.className = 'province-option';
+          optionEl.setAttribute('role', 'option');
+          optionEl.setAttribute('data-province', name);
+          optionEl.innerHTML = `<span>${display}</span>`;
+
+          // Use mousedown to beat blur/focus changes, so the selection is reliable.
+          optionEl.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            chooseProvinceSuggestion(optionEl);
+          });
+        }
+
+        items.push(optionEl);
+        optionsContainer.appendChild(optionEl);
+      });
+
+      activeProvinceSuggestionIndex = -1;
+      showProvinceOptions();
+    }
+
+    // Close suggestions when clicking outside of the search area.
+    document.addEventListener('click', function(e) {
+      const optionsContainer = document.getElementById('provinceOptions');
+      const searchInput = document.getElementById('provinceSearch');
+
+      if (!optionsContainer || !searchInput) return;
+
+      if (!optionsContainer.contains(e.target) && !searchInput.contains(e.target)) {
+        hideProvinceOptions();
+        activeProvinceSuggestionIndex = -1;
+      }
+    });
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      initMap();
+      loadWeatherWarnings();
+      updateCurrentTime();
+      setInterval(updateCurrentTime, 1000);
+    });
+
+    // Update current time
+    function updateCurrentTime() {
+      const now = new Date();
+      const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        timeZone: 'Asia/Jakarta'
+      };
+      const timeString = now.toLocaleString('id-ID', options);
+      const timeElement = document.getElementById('currentTime');
+      if (timeElement) {
+        timeElement.textContent = timeString;
+      }
+    }
+  </script>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <!-- Logo BMKG -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0 text-center text-md-start">
+          <img src="/static/images/logo-bmkg.png" alt="BMKG Logo" class="footer-logo mb-3">
+        </div>
+        
+        <!-- Kontak Kami -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0">
+          <h6 class="text-uppercase mb-3">Kontak Kami</h6>
+          <div class="footer-links">
+            <p><i class="fas fa-map-marker-alt me-2"></i>Jl. Angkasa 1 No.2, RT.1/RW.10, Gn. Sahari Sel., Kec. Kemayoran, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10610</p>
+          </div>
+        </div>
+        
+        <!-- Dukungan -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0">
+          <h6 class="text-uppercase mb-3">Dukungan</h6>
+          <div class="footer-links">
+            <p><a href="{{ url_for('public.cuaca') }}" class="footer-link"><i class="fas fa-cloud-sun me-2"></i>Informasi Cuaca</a></p>
+            <p><a href="{{ url_for('public.weather_warning') }}" class="footer-link"><i class="fas fa-exclamation-triangle me-2"></i>Peringatan Dini Cuaca</a></p>
+            <p><a href="{{ url_for('public.gempa') }}" class="footer-link"><i class="fas fa-house-damage me-2"></i>Gempa Bumi Terkini</a></p>
+          </div>
+        </div>
+        
+        <!-- Media Sosial -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0">
+          <h6 class="text-uppercase mb-3">Media Sosial</h6>
+          <div class="footer-links">
+            <p><a href="https://www.youtube.com/@InfoBMKGIndonesia" target="_blank" class="footer-link"><i class="fab fa-youtube me-2"></i>YouTube</a></p>
+            <p><a href="https://www.instagram.com/infobmkg/" target="_blank" class="footer-link"><i class="fab fa-instagram me-2"></i>Instagram</a></p>
+            <p><a href="https://www.whatsapp.com/channel/0029Va7gIOyBKfi4aw2cYy24" target="_blank" class="footer-link"><i class="fab fa-whatsapp me-2"></i>WhatsApp</a></p>
+          </div>
+        </div>
+      </div>
+      
+      <hr class="my-4 border-light">
+      
+      <div class="row">
+        <div class="col-12 text-center">
+          <div class="mb-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">
+              <i class="fas fa-sign-in-alt me-1"></i>
+              Masuk Admin/Petugas
+            </a>
+          </div>
+          <p class="mb-0">&copy; 2026 BMKG. Semua hak dilindungi.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

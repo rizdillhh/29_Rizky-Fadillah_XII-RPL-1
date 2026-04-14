@@ -88,7 +88,7 @@
     .form-control {
       border: 2px solid #e9ecef;
       border-radius: 12px;
-      padding: 0.75rem 1rem;
+      padding: 0.75rem 3rem 0.75rem 1rem;
       font-size: 1rem;
       transition: all 0.3s ease;
       background: #f8f9fa;
@@ -107,10 +107,11 @@
     .input-icon {
       position: absolute;
       right: 1rem;
-      top: 50%;
+      top: calc(50% + 0.75rem);
       transform: translateY(-50%);
       color: #6c757d;
       font-size: 1.1rem;
+      pointer-events: none;
     }
 
     .btn-login {
@@ -124,6 +125,8 @@
       width: 100%;
       transition: all 0.3s ease;
       box-shadow: 0 4px 15px rgba(25, 118, 210, 0.3);
+      margin-top: 20px;
+      margin-bottom: 15px;
     }
 
     .btn-login:hover {
@@ -133,6 +136,29 @@
     }
 
     .btn-login:active {
+      transform: translateY(0);
+    }
+
+    .btn-back {
+      background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 0.75rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: rgb(0, 0, 0);
+      width: 100%;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(25, 118, 210, 0.3);
+    }
+
+    .btn-back:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(25, 118, 210, 0.4);
+      background: linear-gradient(135deg, #ebebeb 0%, #ebebeb 100%);
+    }
+
+    .btn-back:active {
       transform: translateY(0);
     }
 
@@ -249,6 +275,22 @@
     }
   </style>
 </head>
+<script>
+  function togglePassword() {
+    const password = document.getElementById("password");
+    const icon = document.getElementById("password-icon");
+
+    if (password.type === "password") {
+        password.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    } else {
+        password.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    }
+  }
+</script>
 <body>
   
   <div class="floating-elements">
@@ -256,11 +298,6 @@
     <div class="floating-element"></div>
     <div class="floating-element"></div>
   </div>
-
-  
-  <a href="/" class="back-home">
-    <i class="fas fa-arrow-left"></i>
-  </a>
 
   <div class="login-container">
     
@@ -290,26 +327,31 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
       <div class="form-group">
         <label for="username">Username</label>
-        <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan username Anda" required>
+        <input type="text" class="form-control" id="username" name="username" autocomplete="new-password" placeholder="Masukkan username Anda" required>
         <i class="fas fa-user input-icon"></i>
       </div>
 
       <div class="form-group">
         <label for="password">Kata Sandi</label>
-        <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan kata sandi Anda" required>
-        <i class="fas fa-lock input-icon"></i>
+        <div class="input-group">
+          <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" placeholder="Masukkan kata sandi Anda" required>
+          <span class="input-group-text" onclick="togglePassword()" style="cursor: pointer">
+            <i class="fas fa-eye" id="password-icon"></i>
+          </span>
+        </div>
       </div>
 
       <button type="submit" class="btn-login">
-        <i class="fas fa-sign-in-alt me-2"></i>
+        <i class="fas fa-arrow-right me-2"></i>
         Masuk
+      </button>
+      <button type="button" class="btn-back" onclick="window.location.href='{{ url_for('public.home') }}'">
+        <i class="fas fa-arrow-left me-2"></i>
+        Home
       </button>
     </form>
 
     
-    <div class="register-link">
-      <p class="mb-0">Belum punya akun? <a href="{{ url_for('auth.register') }}">Daftar di sini</a></p>
-    </div>
   </div>
 
   

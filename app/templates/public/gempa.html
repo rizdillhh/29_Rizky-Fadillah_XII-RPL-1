@@ -21,41 +21,12 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
     
-    .bmkg-logo {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      transition: all 0.3s ease;
-    }
-    
-    .bmkg-logo:hover {
-      transform: translateY(-2px);
-    }
-    
-    .bmkg-logo i {
-      font-size: 2.5rem;
-      color: #ffd700;
-      transition: all 0.3s ease;
-    }
-    
-    .bmkg-logo:hover i {
-      transform: scale(1.1);
-      color: #ffed4e;
-    }
-    
-    .bmkg-text h4 {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin: 0;
-      line-height: 1.2;
-    }
-    
-    .bmkg-text h5 {
-      font-size: 1.8rem;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: 2px;
-    }
+    .bmkg-logo img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    transition: all 0.3s ease;
+  }
     
     .current-time {
       text-align: right;
@@ -116,7 +87,6 @@
     @media (max-width: 991.98px) {
       .navbar-custom {
         background: rgba(255,255,255,0.98);
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       }
       
       .navbar-nav {
@@ -388,10 +358,35 @@
     .footer {
       background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
       color: white;
-      padding: 2rem 0;
-      margin-top: 3rem;
+      padding: 3rem 0;
+      margin-top: auto;
       position: relative;
       overflow: hidden;
+    }
+    
+    .footer-logo {
+      max-width: 120px;
+      height: auto;
+    }
+    .footer-links {
+      line-height: 1.8;
+    }
+    
+    .footer-links p {
+      margin-bottom: 0.5rem;
+    }
+    
+    .footer-link {
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+    
+    .footer-link:hover {
+      color: #ffd700;
+      transform: translateY(-2px);
     }
     
     .footer::before {
@@ -401,7 +396,6 @@
       left: 0;
       right: 0;
       height: 4px;
-      background: linear-gradient(90deg, #ffd700, #ffed4e, #ffd700);
     }
     
     .contact-info {
@@ -650,46 +644,19 @@
       background: #f8f9fa;
     }
     
-    .bmkg-logo {
-      background: linear-gradient(45deg, #00a8cc, #00d2d3);
-      width: 60px;
-      height: 60px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-right: 15px;
-      transition: all 0.3s ease;
-      flex-shrink: 0;
-    }
-    
-    .bmkg-logo:hover {
-      transform: translateY(-2px);
-    }
-    
-    .bmkg-logo i {
-      font-size: 1.8rem;
-      color: white;
-      transition: all 0.3s ease;
-    }
-    
-    .bmkg-logo:hover i {
-      transform: rotate(10deg);
-    }
-    
     .bmkg-text h4 {
-      font-size: 1.1rem;
-      font-weight: 700;
+      font-size: 0.8rem;
+      font-weight: 600;
       line-height: 1.2;
       margin: 0;
+      letter-spacing: 0.5px;
     }
     
     .bmkg-text h5 {
-      font-size: 1.4rem;
-      font-weight: 800;
+      font-size: 0.8rem;
+      font-weight: 600;
       margin: 0;
-      color: #ffd700;
-      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+      letter-spacing: 0.5px;
     }
     
     .current-time {
@@ -756,12 +723,12 @@
         <div class="col-md-8">
           <div class="d-flex align-items-center">
             <div class="bmkg-logo">
-              <i class="fas fa-cloud-sun"></i>
+              <img src="{{ url_for('static', filename='images/logo-bmkg.png') }}" alt="BMKG Logo" class="img-fluid">
             </div>
             <div class="bmkg-text">
               <a href="{{ url_for('public.home') }}" class="text-decoration-none text-white">
-                <h4 class="mb-1">BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA</h4>
-                <h5 class="mb-0">BMKG</h5>
+                <h4 class="mb-1">BADAN METEOROLOGI,</h4>
+                <h5 class="mb-0">KLIMATOLOGI, DAN GEOFISIKA</h5>
               </a>
             </div>
           </div>
@@ -788,6 +755,7 @@
           <a class="nav-link" href="{{ url_for('public.cuaca') }}">Cuaca</a>
           <a class="nav-link active" href="{{ url_for('public.gempa') }}">Gempa Bumi</a>
           <a class="nav-link" href="{{ url_for('public.edukasi') }}">Edukasi</a>
+          <a class="nav-link" href="{{ url_for('public.weather_warning') }}">Peringatan Cuaca</a>
         </div>
       </div>
     </div>
@@ -797,7 +765,7 @@
   <div class="main-content">
     
       <div class="page-title">
-        <h1><i class="fas fa-seismic me-2"></i>Informasi Gempa Bumi</h1>
+        <h1>Informasi Gempa Bumi</h1>
         <p>Data gempa bumi terkini dari Badan Meteorologi, Klimatologi, dan Geofisika Republik Indonesia</p>
       </div>
 
@@ -1054,19 +1022,51 @@
   <footer class="footer">
     <div class="container">
       <div class="row">
-        <div class="col-12 text-center">
-          <h5 class="mb-3">BMKG - Badan Meteorologi, Klimatologi, dan Geofisika</h5>
-          <div class="contact-info">
-            <div><a href="https://www.bmkg.go.id" target="_blank"><i class="fas fa-globe"></i> www.bmkg.go.id</a></div>
+        <!-- Logo BMKG -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0 text-center text-md-start">
+          <img src="/static/images/logo-bmkg.png" alt="BMKG Logo" class="footer-logo mb-3">
+        </div>
+        
+        <!-- Kontak Kami -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0">
+          <h6 class="text-uppercase mb-3">Kontak Kami</h6>
+          <div class="footer-links">
+            <p><i class="fas fa-map-marker-alt me-2"></i>Jl. Angkasa 1 No.2, RT.1/RW.10, Gn. Sahari Sel., Kec. Kemayoran, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10610</p>
           </div>
-          <hr class="my-3">
+        </div>
+        
+        <!-- Dukungan -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0">
+          <h6 class="text-uppercase mb-3">Dukungan</h6>
+          <div class="footer-links">
+            <p><a href="{{ url_for('public.cuaca') }}" class="footer-link"><i class="fas fa-cloud-sun me-2"></i>Informasi Cuaca</a></p>
+            <p><a href="{{ url_for('public.weather_warning') }}" class="footer-link"><i class="fas fa-exclamation-triangle me-2"></i>Peringatan Dini Cuaca</a></p>
+            <p><a href="{{ url_for('public.gempa') }}" class="footer-link"><i class="fas fa-house-damage me-2"></i>Gempa Bumi Terkini</a></p>
+          </div>
+        </div>
+        
+        <!-- Media Sosial -->
+        <div class="col-md-3 col-12 mb-4 mb-md-0">
+          <h6 class="text-uppercase mb-3">Media Sosial</h6>
+          <div class="footer-links">
+            <p><a href="https://www.youtube.com/@InfoBMKGIndonesia" target="_blank" class="footer-link"><i class="fab fa-youtube me-2"></i>YouTube</a></p>
+            <p><a href="https://www.instagram.com/infobmkg/" target="_blank" class="footer-link"><i class="fab fa-instagram me-2"></i>Instagram</a></p>
+            <p><a href="https://www.whatsapp.com/channel/0029Va7gIOyBKfi4aw2cYy24" target="_blank" class="footer-link"><i class="fab fa-whatsapp me-2"></i>WhatsApp</a></p>
+          </div>
+        </div>
+      </div>
+      
+      <hr class="my-4 border-light">
+      
+      <div class="row">
+        <div class="col-12 text-center">
           <div class="mb-3">
             <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">
               <i class="fas fa-sign-in-alt me-1"></i>
               Masuk Admin/Petugas
             </a>
           </div>
-          <p class="mb-0">&copy; 2025 BMKG. Semua hak dilindungi.</p>
+          <p class="mb-0">&copy; 2026 BMKG. Semua hak dilindungi.</p>
         </div>
       </div>
     </div>
@@ -1074,7 +1074,7 @@
 
   
   <div class="modal fade" id="shakemapModal" tabindex="-1" aria-labelledby="shakemapModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="shakemapModalLabel">
@@ -1087,11 +1087,11 @@
           <img id="modalShakemapImage" src="" alt="Shakemap Detail" class="img-fluid rounded shadow">
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
           <a id="downloadShakemapBtn" href="" download class="btn btn-primary">
             <i class="fas fa-download me-2"></i>
-            Download JPG
+            Unduh Shakemap
           </a>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
         </div>
       </div>
     </div>

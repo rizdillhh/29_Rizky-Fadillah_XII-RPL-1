@@ -64,6 +64,50 @@ def home():
         return render_template("public/user_dashboard.html", quakes=fallback_quakes, cities_weather=fallback_cities)
 
 
+@public_bp.route("/api/earthquake/latest-published", methods=["GET"])
+def api_latest_published_earthquake():
+    """Return latest earthquake that has been published/approved by staff (petugas/admin)."""
+    try:
+        latest = (
+            EarthquakeRecord.query.filter_by(is_approved=True)
+            .order_by(EarthquakeRecord.approved_at.desc().nullslast(), EarthquakeRecord.fetched_at.desc())
+            .first()
+        )
+
+        if not latest:
+            return jsonify({"ok": True, "earthquake": None})
+
+        import json
+
+        parsed = {}
+        if latest.data_json:
+            try:
+                parsed = json.loads(latest.data_json) if isinstance(latest.data_json, str) else latest.data_json
+            except Exception:
+                parsed = {}
+
+        published_at = latest.approved_at or latest.fetched_at
+
+        payload = {
+            "id": latest.id,
+            "magnitude": latest.magnitude,
+            "wilayah": parsed.get("wilayah", latest.location),
+            "tanggal": parsed.get("tanggal", ""),
+            "jam": parsed.get("jam", ""),
+            "kedalaman": parsed.get("kedalaman", f"{latest.depth_km} km" if latest.depth_km else ""),
+            "lintang": parsed.get("lintang", ""),
+            "bujur": parsed.get("bujur", ""),
+            "dirasakan": parsed.get("dirasakan", ""),
+            "potensi": parsed.get("potensi", ""),
+            "shakemap": parsed.get("shakemap", ""),
+            "published_at": published_at.isoformat() if published_at else None,
+        }
+
+        return jsonify({"ok": True, "earthquake": payload})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+
 @public_bp.route("/cuaca")
 def cuaca():
     location_code = request.args.get('code', '')
@@ -313,6 +357,92 @@ def geolocate():
     })
 
 
+
+
+@public_bp.route("/peringatan-cuaca")
+def weather_warning():
+    """Halaman peringatan dini cuaca"""
+    return render_template("public/weather_warning.html")
+
+
+@public_bp.route("/api/weather-warnings", methods=["GET"])
+def api_weather_warnings():
+    """API endpoint untuk mendapatkan data peringatan dini cuaca dari RSS feed"""
+    try:
+        from ..services.weather_warning import weather_warning_service
+        data = weather_warning_service.get_active_warnings()
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': f'Failed to fetch weather warnings: {str(e)}',
+            'warnings': []
+        }), 500
+
+
+@public_bp.route("/api/weather-warning/<cap_code>", methods=["GET"])
+def api_weather_warning_detail(cap_code):
+    """API endpoint untuk mendapatkan detail peringatan dini cuaca berdasarkan CAP code"""
+    try:
+        from ..services.weather_warning import weather_warning_service
+        data = weather_warning_service.fetch_cap_detail(cap_code)
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': f'Failed to fetch weather warning detail: {str(e)}',
+            'data': {}
+        }), 500
+
+
+@public_bp.route("/api/province-suggestions", methods=["GET"])
+def api_province_suggestions():
+    """API endpoint untuk mendapatkan suggestion provinsi berdasarkan query minimal 3 karakter"""
+    try:
+        from ..services.weather_warning import weather_warning_service
+        
+        query = request.args.get('q', '').strip()
+        
+        if len(query) < 3:
+            return jsonify({'suggestions': []})
+        
+        # Get active warnings to extract available provinces
+        warnings_data = weather_warning_service.get_active_warnings()
+        
+        if not warnings_data.get('success'):
+            return jsonify({'suggestions': []})
+        
+        warnings = warnings_data.get('warnings', [])
+        
+        # Extract unique provinces from warnings
+        unique_provinces = []
+        seen_provinces = set()
+        
+        for warning in warnings:
+            province = warning.get('province', '').strip()
+            if province and province not in seen_provinces:
+                # Check if province matches query (case insensitive)
+                if query.lower() in province.lower():
+                    unique_provinces.append({
+                        'name': province,
+                        'display': province
+                    })
+                    seen_provinces.add(province)
+        
+        # Sort alphabetically
+        unique_provinces.sort(key=lambda x: x['name'].lower())
+        
+        # Limit to 10 suggestions
+        limited_suggestions = unique_provinces[:10]
+        
+        # If no suggestions found, return "Tidak ditemukan" message
+        if not limited_suggestions and len(query) >= 3:
+            return jsonify({'suggestions': [{'name': '', 'display': 'Tidak ditemukan'}]})
+        
+        return jsonify({'suggestions': limited_suggestions})
+        
+    except Exception as e:
+        return jsonify({'suggestions': []}), 500
 
 
 @public_bp.route("/edukasi")
